@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f4f7f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Orateurs">
+<title>Orateurs – Discours publics Bussy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<style>
+:root{
+  --bg:#f4f7f6; --card:#ffffff; --ink:#1f2d2e; --mute:#667677; --line:#e2e9e8;
+  --pri:#2f6f73; --pri2:#e3f0ef; --blue:#dfeaf6; --blueI:#2b5c8a; --green:#dcefe2; --greenI:#2e6b45;
+  --amber:#fbefd6; --amberI:#8a5a12; --red:#f6e1df; --redI:#9a3a30; --teal:#d8eeee; --tealI:#226066; --grey:#eceff0; --greyI:#56646a;
+  --r:14px; --shadow:0 1px 2px rgba(20,40,40,.06),0 4px 14px rgba(20,40,40,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:rgba(244,247,246,.94);backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+header h1{font:700 22px/1.1 "Cormorant Garamond",Georgia,serif;margin:0;flex:1;letter-spacing:.2px}
+header h1 small{display:block;font:500 11px Inter,sans-serif;color:var(--mute);letter-spacing:.4px;text-transform:uppercase;margin-top:2px}
+.sync{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:5px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#c9a64a;display:inline-block}
+.sync.ok i{background:#4b9a6a}.sync.err i{background:#c0554a}
+.iconbtn{border:0;background:var(--card);box-shadow:var(--shadow);width:38px;height:38px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;min-width:0;border:0;background:none;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);cursor:pointer}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--pri);font-weight:600}
+h2{font:700 21px/1.2 "Cormorant Garamond",Georgia,serif;margin:18px 2px 8px}
+h2:first-child{margin-top:4px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);margin:18px 2px 8px;font-weight:600}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:10px}
+.list{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:active{background:#f3f7f6}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.row .s br+span{white-space:normal}
+.row .s.wrap{white-space:normal}
+.date{width:50px;flex:none;text-align:center;border-radius:10px;background:var(--pri2);color:var(--pri);padding:5px 0;line-height:1.05}
+.date b{display:block;font-size:19px}
+.date span{font-size:11px;text-transform:uppercase}
+.date.past{background:var(--grey);color:var(--greyI)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.p-libre{background:var(--red);color:var(--redI)}
+.p-contact{background:var(--blue);color:var(--blueI)}
+.p-discussion{background:var(--amber);color:var(--amberI)}
+.p-confirme{background:var(--green);color:var(--greenI)}
+.p-rappel{background:var(--teal);color:var(--tealI)}
+.p-venu,.p-fait{background:var(--grey);color:var(--greyI)}
+.p-prog{background:var(--green);color:var(--greenI)}
+.p-abandon{background:var(--red);color:var(--redI)}
+.p-event{background:#efe8f6;color:#5d4580}
+.p-apv{background:#fff3c9;color:#7a5b00}
+.p-ban{background:var(--red);color:var(--redI)}
+.tag{display:inline-block;font-size:11.5px;padding:2px 7px;border-radius:7px;background:var(--grey);color:var(--greyI);margin:2px 3px 2px 0}
+.tag.on{background:var(--pri);color:#fff}
+.tag.old{background:var(--green);color:var(--greenI)}
+.tag.recent{opacity:.55}
+.tag.ban{text-decoration:line-through;background:var(--red);color:var(--redI)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.search{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;outline:none}
+.search:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pri)}
+select.search{appearance:auto}
+.seg{display:flex;background:#e6eceb;border-radius:11px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;padding:7px;border-radius:9px;font-size:13.5px;cursor:pointer;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.btn{border:0;border-radius:11px;padding:10px 14px;font-weight:600;cursor:pointer;background:var(--pri);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:14.5px}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:var(--red);color:var(--redI)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.block{width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.btns .btn{flex:1;min-width:120px}
+.todo{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.todo:last-child{border-bottom:0}
+.todo .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.kpi{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px;font-family:"Cormorant Garamond",serif}
+.kpi span{font-size:11.5px;color:var(--mute)}
+.hero{background:linear-gradient(135deg,#2f6f73,#3f8a7f);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);cursor:pointer}
+.hero .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;opacity:.85}
+.hero .n{font:700 24px/1.15 "Cormorant Garamond",serif;margin:4px 0}
+.hero .d{opacity:.92;font-size:14px}
+.empty{color:var(--mute);text-align:center;padding:22px 10px;font-size:14px}
+.muted{color:var(--mute)}
+.small{font-size:12.5px}
+.chk{width:22px;height:22px;flex:none;border-radius:7px;border:2px solid #b9c7c6;display:grid;place-items:center;font-size:13px;color:#fff}
+.chk.on{background:var(--greenI);border-color:var(--greenI)}
+.chk[data-act="saisi"],.chk[data-act="outsaisi"]{width:28px;height:28px;position:relative;cursor:pointer}
+.chk[data-act="saisi"]::after,.chk[data-act="outsaisi"]::after{content:"";position:absolute;inset:-10px}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(20,35,35,.38);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--bg);border-radius:20px 20px 0 0;max-height:94vh;overflow-y:auto;transform:translateY(105%);transition:transform .25s ease;padding:0 16px calc(24px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;-webkit-overflow-scrolling:touch}
+.sheet.on{transform:none}
+.sheet .grab{position:sticky;top:0;background:var(--bg);padding:10px 0 6px;display:flex;align-items:center;gap:8px;z-index:2}
+.sheet .grab .bar{position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:#cdd7d6}
+.sheet .grab h2{flex:1;margin:12px 0 0;font-size:22px}
+.field{margin:10px 0}
+.field label{display:block;font-size:12.5px;color:var(--mute);margin:0 2px 4px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px;outline:none}
+.field textarea{min-height:120px;resize:vertical;line-height:1.45}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 11px;font-size:13px;cursor:pointer}
+.steps button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.contact{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin:8px 0}
+.contact a,.contact button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;background:#fff;border-radius:12px;box-shadow:var(--shadow);text-decoration:none;color:var(--pri);font-size:12px;font-weight:600;border:0;cursor:pointer}
+.contact a.off{opacity:.35;pointer-events:none}
+.contact svg{width:20px;height:20px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--mute)}
+.kv span:last-child{text-align:right;word-break:break-word}
+.sel{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.sel:last-child{border-bottom:0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1f2d2e;color:#fff;padding:9px 16px;border-radius:99px;font-size:13.5px;z-index:60;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.note{background:#fff8e6;border-radius:12px;padding:10px 12px;font-size:13px;color:#6b5414;margin:8px 0}
+.rowgap{display:flex;gap:8px;align-items:center}
+.more{display:block;text-align:center;padding:10px;color:var(--pri);font-weight:600;cursor:pointer;font-size:14px}
+.confirmbox{background:var(--red);border-radius:12px;padding:10px;margin-top:8px}
+@media (min-width:700px){ main{padding-top:20px} .kpis{grid-template-columns:repeat(4,1fr)} }
+</style>
+</head>
+<body>
+<header>
+  <h1 style="display:flex;align-items:center;gap:9px"><img src="icon-192.png" alt="" style="width:34px;height:34px;border-radius:9px;flex:none"><span>Discours publics<small>Bussy · orateurs</small></span></h1>
+  <div class="sync" id="sync"><i></i><span>Connexion…</span></div>
+  <button class="iconbtn" data-act="settings" aria-label="Réglages"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+</header>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+<div class="veil" id="veil" data-act="close"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+(function () {
+  var BASE_KEY = 'orateurs-bussy-base', LSK = 'orateurs-bussy-local-v1';
+  var raw = null; try { raw = localStorage.getItem(BASE_KEY); } catch (e) { }
+  if (raw) { window.__BASE = raw; return; }
+  window.__NOBASE = true;
+  document.addEventListener('DOMContentLoaded', function () {
+    document.body.innerHTML = '<div style="max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 40px) 22px 40px;text-align:center;font:15px/1.5 system-ui,-apple-system,sans-serif;color:#1f2d2e">' +
+      '<img src="icon-512.png" alt="" style="width:96px;height:96px;border-radius:22px">' +
+      '<h1 style="font:700 26px Georgia,serif;margin:18px 0 6px">Discours publics</h1>' +
+      '<p style="color:#667677;margin:0 0 26px">Pour commencer, importe ton fichier de données (« Orateurs Bussy données.json » ou une sauvegarde). Il reste uniquement sur cet appareil.</p>' +
+      '<label style="display:block;background:#2f6f73;color:#fff;border-radius:12px;padding:13px;font-weight:600;position:relative;overflow:hidden">Choisir le fichier de données<input id="basefile" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label>' +
+      '<p id="basemsg" style="color:#9a3a30;min-height:1.5em"></p></div>';
+    document.getElementById('basefile').addEventListener('change', function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      f.text().then(function (t) {
+        var j; try { j = JSON.parse(t); } catch (x) { j = null; }
+        if (!j || !j.base || !j.base.outlines) { document.getElementById('basemsg').textContent = 'Ce fichier ne contient pas les données de base de l’appli.'; return; }
+        var st = { inv: j.inv || {}, out: j.out || {}, spk: j.spk || {}, cfg: j.cfg || {}, imp: j.imp || null, rp10: j.rp10 || null, ts: j.ts || {}, del: j.del || {}, lastExport: '' };
+        try { localStorage.setItem(BASE_KEY, JSON.stringify(j.base)); localStorage.setItem(LSK, JSON.stringify(st)); }
+        catch (x) { document.getElementById('basemsg').textContent = 'Impossible d’enregistrer sur cet appareil.'; return; }
+        location.reload();
+      });
+    });
+  });
+})();
+</script>
+<script>
+"use strict";
+if (window.__NOBASE) throw new Error('Données non importées');
+/* ================== DONNÉES DE BASE ================== */
+const DATA = JSON.parse(window.__BASE);
+const OUT = {}; DATA.outlines.forEach(o => OUT[o.n] = o);
+let CONGS = DATA.congs; const CONG = {}; DATA.congs.forEach(c => CONG[c.id] = c);
+const LEGACY = DATA.legacy || {};
+const pkey = name => 'p-' + norm(name).replace(/ /g, '-');
+const U = s => String(s || '').toLocaleUpperCase('fr-FR');
+const LOCAL = 'Bussy';
+// Communications et rappels (fichier COMMUNICATION DISCOURS.txt)
+const COMMS = {
+  ban: Object.assign(
+    Object.fromEntries([84, 85, 87, 92, 94, 97, 105, 106, 109, 117, 119, 120, 124, 126, 139, 141, 144, 145, 148, 149, 151, 154, 155, 157, 158, 163, 164, 165, 167, 168].map(n => [n, { from: '2026-09-01', why: 'Retiré au 01/09/2026 (communication mai 2026)' }])),
+    { 118: { from: '2026-05-01', why: 'Retiré au 01/05/2026 – nouvelle version en 2027 (communication févr. 2026)' } }),
+  rev: { nums: [40, 71, 98, 102, 176], label: 'Plan révisé (avril 2026)',
+    text: 'Petit rappel : le plan de ce discours a été révisé en avril 2026 (compréhension affinée de 1 Thessaloniciens 5:3 et de Révélation 17:16, 17). Merci de t’assurer d’utiliser la version la plus récente du plan et des images qui l’accompagnent.' }
+};
+DATA.outlines.forEach(o => { o.ban0 = !!o.ban; if (o.ban0) o.why0 = 'Ne pas utiliser (S-99)'; o.rev = COMMS.rev.nums.includes(o.n); });
+function applyBans(C) {
+  const user = new Set((String(C.banUser || '').match(/\d+/g) || []).map(Number));
+  DATA.outlines.forEach(o => {
+    const c = COMMS.ban[o.n];
+    o.ban = o.ban0 || !!c || user.has(o.n);
+    o.banWhy = o.ban0 ? o.why0 : c ? c.why : user.has(o.n) ? 'Retiré (réglages)' : '';
+    o.banFrom = c ? c.from : '';
+  });
+}
+
+const DEFAULT_CFG = DATA.defaultCfg || {
+  reunion1: "samedi matin à 10h", heure1: "10h",
+  switchDate: "2027-01-03",
+  special: "2026-12-12 : Assemblée de circonscription\n2027-01-03 > 2027-01-02",
+  reunion2: "dimanche matin à 10h30", heure2: "10h30",
+  adresse: "Adresse de la salle",
+  adresseLigne: "Adresse de la salle",
+  signature: "Bien fraternellement,\n\nPrénom NOM",
+  minSpk: 6, minLocal: 2, minTalk: 12, appli: "l'outil de planning", banUser: "",
+  tpl: {
+    contact: { label: "1er contact", subject: "Invitation à prononcer un discours public – Assemblée de Bussy",
+      body: "Cher {prenom},\n\nJ’espère que tu vas bien !\n\nJe te contacte car j’aimerais t’inviter à prononcer un discours dans notre assemblée à Bussy.\nNotre réunion du week-end est le {reunion}, à l’adresse suivante :\n{adresse}\n\nJe te propose de choisir parmi les thèmes suivants :\n{themes}\n\nPour ce qui est de la date, je te propose {dates}.\n\nDans l’attente de ton retour (tu peux me contacter directement par téléphone si tu préfères), je te souhaite une bonne journée !\n\n{signature}" },
+    confirmation: { label: "Confirmation", subject: "Confirmation – discours public du {date_longue}",
+      body: "Cher frère,\n\nC’est un plaisir de t’avoir comme orateur pour le discours public du {date_longue} à {heure}.\n\nLe thème : {num} - {theme}\n\nN’hésite pas à nous envoyer les images pour ton discours et le numéro du cantique s’ils sont déjà prêts.\nDans tous les cas, je prendrai contact avec toi une semaine avant ton discours.\n\n{signature}" },
+    rappel: { label: "Rappel J-7", subject: "Discours public du {date_courte} – quelques questions",
+      body: "Bonjour {prenom},\n\nJ’espère que tu vas bien !\nJe reviens vers toi pour le discours n° {num}, « {theme} », que nous aurons le plaisir de t’écouter prononcer ce {date_courte}.\n\nPour rappel, notre réunion est le {reunion} au {adresse_ligne}.\n\nJ’ai quelques questions mon frère :\n• As-tu des médias que tu voudrais que nous projetions ? Si oui, peux-tu me les envoyer à cette adresse mail stp : mon adresse mail\n• As-tu déjà réfléchi au cantique d’introduction ?\n• Souhaites-tu que tes frais de déplacement te soient remboursés ?\n• Serais-tu disponible pour passer un petit moment de détente après la réunion avec des membres de notre assemblée ?\n\nUn grand merci à toi, je te laisse me faire un retour, en particulier sur le 4ème point dès que possible afin que l’on puisse s’organiser.\n\nJe reste à ta disposition si tu as des questions.\n\nBonne journée à toi !\n\n{signature}" },
+    contactL: { label: "1er contact (Bussy)", subject: "Discours public",
+      body: "Cher {prenom},\n\nJ’espère que tu vas bien !\n\nSerais-tu partant pour prononcer un discours public prochainement ?\n\nJe te propose l’un de tes discours suivants :\n{themes}{nouveaux}\n\nPour la date, je te propose {dates}.\n\nDis-moi ce qui te convient.\n\n{signature}" },
+    confirmationL: { label: "Confirmation (Bussy)", subject: "Confirmation – discours public du {date_courte}",
+      body: "Cher {prenom},\n\nMerci d’avoir accepté le discours public du {date_longue}.\n\nLe thème : {num} - {theme}\n\nN’hésite pas à m’envoyer les images et le numéro du cantique dès qu’ils sont prêts. Je reprendrai contact avec toi une semaine avant.\n\n{signature}" },
+    rappelL: { label: "Rappel J-7 (Bussy)", subject: "Discours public du {date_courte}",
+      body: "Bonjour {prenom},\n\nJe reviens vers toi pour ton discours n° {num}, « {theme} », ce {date_courte}.\n\nQuelques questions :\n• As-tu des médias à projeter ? Si oui, peux-tu me les envoyer à mon adresse mail ?\n• As-tu choisi le cantique d’introduction ?\n\nMerci d’avance pour ton retour.\n\n{signature}" }
+  }
+};
+const STATUS = {
+  contact:   { l: "1er contact envoyé", s: "Contacté" },
+  discussion:{ l: "En discussion", s: "En discussion" },
+  confirme:  { l: "Confirmé (mail envoyé)", s: "Confirmé" },
+  rappel:    { l: "Rappel J-7 envoyé", s: "Rappel envoyé" },
+  venu:      { l: "Venu", s: "Venu" },
+  abandon:   { l: "Abandonné", s: "Abandonné" }
+};
+const ACTIVE = ['contact', 'discussion', 'confirme', 'rappel'];
+const RESERVED = ['confirme', 'rappel', 'venu'];
+const CH = { wa: 'WhatsApp', sms: 'SMS', mail: 'Mail', tel: 'Appel', oral: 'De vive voix' };
+const MAILKIND_STATUS = { contact: 'contact', confirmation: 'confirme', rappel: 'rappel' };
+
+/* ================== OUTILS ================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const isoOf = dt => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+const toDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const TODAY = isoOf(new Date());
+const addDays = (iso, n) => { const d = toDate(iso); d.setDate(d.getDate() + n); return isoOf(d); };
+const daysBetween = (a, b) => Math.round((toDate(b) - toDate(a)) / 864e5);
+const monthsSince = iso => iso ? daysBetween(iso, TODAY) / 30.44 : Infinity;
+const F_LONG = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const F_SHORT = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const F_MED = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const F_MY = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' });
+const F_MON = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+const fLong = iso => iso ? F_LONG.format(toDate(iso)) : '';
+const fShort = iso => iso ? F_SHORT.format(toDate(iso)) : '';
+const fMed = iso => iso ? F_MED.format(toDate(iso)) : '';
+const fMY = iso => iso ? F_MY.format(toDate(iso)) : '';
+function ago(iso) {
+  if (!iso) return 'jamais';
+  const d = daysBetween(iso, TODAY);
+  if (d < 0) { const f = -d; return f < 7 ? `dans ${f} j` : f < 60 ? `dans ${Math.round(f / 7)} sem.` : `dans ${Math.round(f / 30.44)} mois`; }
+  if (d < 7) return d === 0 ? "aujourd’hui" : `il y a ${d} j`;
+  if (d < 60) return `il y a ${Math.round(d / 7)} sem.`;
+  const m = Math.round(d / 30.44); if (m < 24) return `il y a ${m} mois`;
+  return `il y a ${(d / 365.25).toFixed(1).replace('.', ',').replace(',0', '')} ans`;
+}
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
+}
+function sim(a, b) { // ratio de similarité (Levenshtein)
+  if (a === b) return 1; const m = a.length, n = b.length; if (!m || !n) return 0;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return 1 - prev[n] / Math.max(m, n);
+}
+const talkLabel = n => n ? `${n} – ${OUT[n]?.title || 'Discours'}` : 'Thème non précisé';
+function firstName(name) {
+  const t = String(name || '').trim().split(/\s+/);
+  const f = t.find(w => w !== w.toUpperCase() || w.length < 2) || t[0] || '';
+  return f;
+}
+function telHref(p) { const d = String(p || '').replace(/[^\d+]/g, ''); return d ? 'tel:' + d : ''; }
+function waHref(p) { let d = String(p || '').replace(/[^\d+]/g, ''); if (!d) return ''; if (d.startsWith('+')) d = d.slice(1); else if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = '33' + d.slice(1); return 'https://wa.me/' + d; }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+async function copy(text, label) {
+  try { await navigator.clipboard.writeText(text); toast((label || 'Texte') + ' copié'); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast((label || 'Texte') + ' copié'); } catch (_) { toast('Copie impossible : sélectionne le texte à la main'); } ta.remove(); }
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ================== STOCKAGE (base privée de l'artefact) ================== */
+const S = { inv: {}, spk: {}, cfg: {}, imp: null, rp10: null, out: {}, ts: {}, del: {}, lastExport: '' };
+let DB = null, syncState = 'wait';
+const LS = 'orateurs-bussy-local-v1';
+function applyState(j) { Object.assign(S, { inv: j.inv || {}, spk: j.spk || {}, cfg: j.cfg || {}, imp: j.imp || null, rp10: j.rp10 || null, out: j.out || {}, ts: j.ts || {}, del: j.del || {}, lastExport: j.lastExport || '' }); }
+let STORE_OK = true;
+function loadLocal() {
+  let raw = null; try { raw = localStorage.getItem(LS); } catch (e) { STORE_OK = false; }
+  if (raw) { try { applyState(JSON.parse(raw)); return true; } catch (e) { } }
+  saveLocal(); return false;
+}
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(S)); STORE_OK = true; } catch (e) { STORE_OK = false; toast('Enregistrement impossible sur cet appareil : exporte une sauvegarde'); } }
+function setSync(st, msg) {
+  syncState = st; const el = $('#sync');
+  el.className = 'sync ' + (st === 'ok' ? 'ok' : st === 'err' || st === 'local' ? 'err' : '');
+  el.querySelector('span').textContent = msg || { wait: 'Connexion…', ok: 'Synchronisé', slow: 'Lent…', local: 'Local', err: 'Hors ligne' }[st];
+}
+function dbWrite(col, id, body) {
+  const key = col + '/' + id, now = new Date().toISOString();
+  S.ts[key] = now;
+  if (body === null) S.del[key] = now; else delete S.del[key];
+  saveLocal(); return Promise.resolve();
+}
+function clean(o) { return JSON.parse(JSON.stringify(o)); }
+async function saveInv(inv) { inv.upd = new Date().toISOString(); S.inv[inv.id] = inv; rebuild(); render(); const b = clean(inv); delete b.id; return dbWrite('inv', inv.id, b); }
+async function delInv(id) { delete S.inv[id]; rebuild(); render(); return dbWrite('inv', id, null); }
+async function saveOut(o) { o.upd = new Date().toISOString(); S.out[o.id] = o; rebuild(); render(); const b = clean(o); delete b.id; return dbWrite('out', o.id, b); }
+async function delOut(id) { delete S.out[id]; rebuild(); render(); return dbWrite('out', id, null); }
+async function saveSpk(id, o) { S.spk[id] = o; rebuild(); render(); return dbWrite('spk', id, clean(o)); }
+async function saveCfg(o) { S.cfg = o; rebuild(); render(); return dbWrite('cfg', 'main', clean(o)); }
+async function saveRP10(o) { S.rp10 = o; rebuild(); render(); return dbWrite('cfg', 'rp10', clean(o)); }
+async function saveImp(o) { S.imp = o; rebuild(); render(); return dbWrite('cfg', 'import', clean(o)); }
+
+async function initStore() {
+  loadLocal(); rebuild(); render();
+  setSync(STORE_OK ? 'ok' : 'err', STORE_OK ? 'Sur cet appareil' : 'Non enregistré');
+  if (!STORE_OK) toast('Ce navigateur n’enregistre pas les données : ouvre le fichier dans Chrome, Edge ou Firefox');
+}
+
+/* ================== SYNCHRONISATION (fichier de sauvegarde) ================== */
+// Chaque élément (invitation, sortie, fiche orateur, réglage) porte la date de sa dernière modification.
+// À l'import, pour chaque élément, la version la plus récente gagne ; une suppression plus récente
+// qu'une modification l'emporte. Rien n'est effacé en bloc.
+function snapshotItems(st) {
+  const m = {};
+  for (const [id, v] of Object.entries(st.inv || {})) m['inv/' + id] = v;
+  for (const [id, v] of Object.entries(st.out || {})) m['out/' + id] = v;
+  for (const [id, v] of Object.entries(st.spk || {})) m['spk/' + id] = v;
+  if (st.cfg && Object.keys(st.cfg).length) m['cfg/main'] = st.cfg;
+  if (st.imp) m['cfg/import'] = st.imp;
+  if (st.rp10) m['cfg/rp10'] = st.rp10;
+  return m;
+}
+function itemTs(st, key, v) { return (st.ts || {})[key] || (v && v.upd) || ''; }
+function setItem(key, v) {
+  const [col, id] = [key.slice(0, key.indexOf('/')), key.slice(key.indexOf('/') + 1)];
+  if (col === 'inv' || col === 'out') { if (v === null) delete S[col][id]; else S[col][id] = { ...v, id }; }
+  else if (col === 'spk') { if (v === null) delete S.spk[id]; else S.spk[id] = v; }
+  else if (key === 'cfg/main') S.cfg = v || {};
+  else if (key === 'cfg/import') S.imp = v;
+  else if (key === 'cfg/rp10') S.rp10 = v;
+}
+async function exportBackup() {
+  const now = new Date();
+  S.lastExport = now.toISOString(); saveLocal();
+  const out = { app: 'orateurs-bussy', format: 1, exported: now.toISOString(), base: DATA, inv: S.inv, out: S.out, spk: S.spk, cfg: S.cfg, imp: S.imp, rp10: S.rp10, ts: S.ts, del: S.del };
+  const blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
+  const p = n => String(n).padStart(2, '0');
+  const name = `Orateurs Bussy sauvegarde ${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}h${p(now.getMinutes())}.json`;
+  const file = new File([blob], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name === 'AbortError') { toast('Export annulé'); return; } } }
+  else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+  toast('Sauvegarde exportée'); if (sheetCtx && sheetCtx.kind === 'settings') openSettings();
+}
+async function importBackup(file) {
+  let j; try { j = JSON.parse(await file.text()); } catch (e) { toast('Fichier de sauvegarde illisible'); return; }
+  if (!j || (j.app && j.app !== 'orateurs-bussy') || (!j.inv && !j.spk && !j.out)) { toast('Ce fichier n’est pas une sauvegarde de cette appli'); return; }
+  j.ts = j.ts || {}; j.del = j.del || {};
+  const mine = snapshotItems(S), theirs = snapshotItems(j);
+  const keys = new Set([...Object.keys(mine), ...Object.keys(theirs), ...Object.keys(j.del), ...Object.keys(S.del)]);
+  const r = { add: 0, upd: 0, del: 0, kept: 0 };
+  for (const k of keys) {
+    const a = mine[k], b = theirs[k];
+    const ta = S.del[k] && !a ? S.del[k] : itemTs(S, k, a);
+    const tb = j.del[k] && !b ? j.del[k] : itemTs(j, k, b);
+    if (!(tb > ta)) { if (a && b && JSON.stringify(a) !== JSON.stringify(b)) r.kept++; continue; }
+    if (b) { if (!a) r.add++; else if (JSON.stringify(a) !== JSON.stringify(b)) r.upd++; setItem(k, b); delete S.del[k]; }
+    else if (j.del[k]) { if (a) r.del++; setItem(k, null); S.del[k] = j.del[k]; }
+    S.ts[k] = tb;
+  }
+  saveLocal(); rebuild(); render();
+  const parts = [];
+  if (r.add) parts.push(r.add + ' ajouté' + (r.add > 1 ? 's' : ''));
+  if (r.upd) parts.push(r.upd + ' mis à jour');
+  if (r.del) parts.push(r.del + ' supprimé' + (r.del > 1 ? 's' : ''));
+  if (r.kept) parts.push(r.kept + ' gardé' + (r.kept > 1 ? 's' : '') + ' (plus récent ici)');
+  toast(parts.length ? 'Synchronisé : ' + parts.join(', ') : 'Déjà à jour : rien à changer');
+  openSettings();
+}
+
+/* ================== IMPORT RP10 (.xlsx) ================== */
+async function unzip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf); let eo = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+  if (eo < 0) throw new Error('zip');
+  const n = dv.getUint16(eo + 10, true); let p = dv.getUint32(eo + 16, true); const files = {}; const td = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    const meth = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = td.decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    files[name] = { meth, csize, lo };
+  }
+  const get = async name => {
+    const f = files[name]; if (!f) return null;
+    const ds = f.lo + 30 + dv.getUint16(f.lo + 26, true) + dv.getUint16(f.lo + 28, true);
+    const raw = u8.subarray(ds, ds + f.csize);
+    if (f.meth === 0) return td.decode(raw);
+    const st = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return await new Response(st).text();
+  };
+  return { files, get };
+}
+async function readXlsx(buf) {
+  const z = await unzip(buf); const P = new DOMParser();
+  const xml = async n => { const t = await z.get(n); return t ? P.parseFromString(t, 'application/xml') : null; };
+  const tx = el => [...el.getElementsByTagName('t')].map(t => t.textContent).join('');
+  const ssx = await xml('xl/sharedStrings.xml'); const SS = ssx ? [...ssx.getElementsByTagName('si')].map(tx) : [];
+  const wb = await xml('xl/workbook.xml'), rel = await xml('xl/_rels/workbook.xml.rels');
+  const tg = {}; [...rel.getElementsByTagName('Relationship')].forEach(r => tg[r.getAttribute('Id')] = r.getAttribute('Target'));
+  const out = [];
+  for (const sh of [...wb.getElementsByTagName('sheet')]) {
+    const rid = sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    let t = tg[rid] || ''; t = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, '');
+    const d = await xml(t); if (!d) continue;
+    const rows = [];
+    for (const c of [...d.getElementsByTagName('c')]) {
+      const ref = c.getAttribute('r'); const m = ref && ref.match(/^([A-Z]+)(\d+)$/); if (!m) continue;
+      const col = [...m[1]].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1, row = +m[2] - 1;
+      const ty = c.getAttribute('t'); const vEl = c.getElementsByTagName('v')[0];
+      let v = ty === 's' ? SS[+(vEl?.textContent)] : ty === 'inlineStr' ? tx(c) : (vEl ? vEl.textContent : '');
+      if (ty !== 's' && ty !== 'inlineStr' && ty !== 'str' && /^\d{9}$/.test(v)) v = ('0' + v).replace(/(\d{2})(?=\d)/g, '$1 ');
+      (rows[row] = rows[row] || [])[col] = String(v ?? '').trim();
+    }
+    out.push({ name: sh.getAttribute('name'), rows });
+  }
+  return out;
+}
+function parseRP10(sheets) {
+  const congs = [], speakers = [];
+  for (const { name: sh, rows } of sheets) {
+    if (/^mod/i.test(sh)) continue;
+    const get = (i, j) => (rows[i] && rows[i][j]) || '';
+    const cg = { id: sh, name: get(1, 1) || sh, address: '', phone: '', ca: {}, cd: {}, instr: '' };
+    let mode = null;
+    for (let i = 0; i < rows.length; i++) {
+      const lab = get(i, 1), v = get(i, 2);
+      if (i < 24) {
+        if (lab.startsWith('Adresse :') && !cg.address) cg.address = v;
+        else if (lab.startsWith('Téléphone') && mode === null && !cg.phone) cg.phone = v;
+        else if (lab.startsWith('Coordinateur du coll')) mode = 'ca';
+        else if (lab.startsWith('Coordinateur des discours')) mode = 'cd';
+        else if (lab.startsWith('Instructions')) { mode = 'ins'; cg.instr = [get(i + 1, 1), get(i + 2, 1)].filter(Boolean).join(' '); }
+        else if (mode === 'ca' || mode === 'cd') { if (lab.startsWith('Nom')) cg[mode].name = v; else if (lab.startsWith('Téléphone')) cg[mode].phone = v; else if (lab.startsWith('Adresse Mail')) cg[mode].email = v; }
+      } else if (lab && get(i + 1, 1).startsWith('Téléphone') && lab !== "Nom de l'orateur") {
+        const talks = [...new Set((get(i + 3, 2).match(/\d+/g) || []).map(Number).filter(n => n > 0 && n < 200))].sort((a, b) => a - b);
+        let rem = ''; for (let k = i + 3; k < Math.min(i + 10, rows.length); k++) if (get(k, 1).startsWith('Remarque')) { rem = get(k, 2); break; }
+        speakers.push({ name: lab, cong: sh, phone: get(i + 1, 2), email: get(i + 2, 2), talks, rem });
+        i += 3;
+      }
+    }
+    cg.name = cg.name.trim(); congs.push(cg);
+  }
+  return { congs, speakers };
+}
+async function importRP10(file) {
+  try {
+    toast('Lecture du fichier…');
+    const { congs, speakers } = parseRP10(await readXlsx(await file.arrayBuffer()));
+    if (!speakers.length) { toast('Aucun orateur trouvé dans ce fichier'); return; }
+    const before = new Set(M.spList.filter(x => !x.ext).map(x => norm(x.name)));
+    const after = new Set(speakers.map(x => norm(x.name)));
+    const added = [...after].filter(k => !before.has(k)).length, removed = [...before].filter(k => !after.has(k)).length;
+    await saveRP10({ congs, speakers, date: TODAY, file: file.name });
+    // supprime les modifications locales désormais présentes dans RP10
+    let cleaned = 0;
+    for (const sp0 of speakers) {
+      const id = pkey(sp0.name); const o = S.spk[id]; if (!o || o.custom) continue;
+      const n = { ...o };
+      if (n.phone !== undefined && (!n.phone || n.phone === sp0.phone)) delete n.phone;
+      if (n.email !== undefined && (!n.email || n.email === sp0.email)) delete n.email;
+      if (n.talks && n.talks.every(t => sp0.talks.includes(t))) delete n.talks;
+      if (JSON.stringify(n) !== JSON.stringify(o)) { cleaned++; if (Object.keys(n).filter(k => n[k]).length) await saveSpk(id, n); else { delete S.spk[id]; await dbWrite('spk', id, null); } }
+    }
+    rebuild(); render();
+    toast(`RP10 importé : ${speakers.length} orateurs (+${added} / −${removed})`);
+    openSettings();
+  } catch (e) { console.error(e); toast('Import impossible : fichier .xlsx non reconnu'); }
+}
+
+/* ================== MODÈLE DÉRIVÉ ================== */
+let M = {};
+function cfg() {
+  const c = Object.assign({}, DEFAULT_CFG, S.cfg || {});
+  c.tpl = {}; for (const k in DEFAULT_CFG.tpl) c.tpl[k] = Object.assign({}, DEFAULT_CFG.tpl[k], (S.cfg?.tpl || {})[k] || {});
+  if (c.switchDate === '2027-01-01') c.switchDate = '2027-01-03';
+  if (!S.cfg?.special && S.cfg?.specialSet !== true) c.special = DEFAULT_CFG.special;
+  c.events = {}; c.moves = {};
+  String(c.special || '').split('\n').forEach(l => { let m = l.match(/(\d{4}-\d{2}-\d{2})\s*>\s*(\d{4}-\d{2}-\d{2})/); if (m) { c.moves[m[1]] = m[2]; return; } m = l.match(/(\d{4}-\d{2}-\d{2})\s*[:\-–]\s*(.+)/); if (m) c.events[m[1]] = m[2].trim(); });
+  if (c.tpl.contactL?.body) c.tpl.contactL.body = c.tpl.contactL.body.replace('Pourrais-tu prononcer un discours public dans notre assemblée ?', 'Serais-tu partant pour prononcer un discours public prochainement ?');
+  return c;
+}
+const EVENT_WORDS = ['assemblee', 'discours special', 'responsable', 'visite', 'representant', 'commemoration', 'filiale'];
+function isEventRow(h) { const k = (h.s + ' ' + h.c).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); return EVENT_WORDS.some(w => k.includes(w)) || /circonscription|r[ée]gionale/i.test(h.c); }
+
+function meet(d) { const C = M.C || cfg(); const late = (d || TODAY) >= (C.switchDate || '9999'); return { reunion: late ? C.reunion2 : C.reunion1, heure: late ? C.heure2 : C.heure1 }; }
+const isLocal = s => !!s && (s.cong === LOCAL || (s.cong && U(CONG[s.cong]?.name || s.cong).includes('BUSSY')) || (!s.cong && U(s.congExt) === 'BUSSY'));
+const OLD_ST = { decline: 'abandon', annule: 'abandon', clos: 'abandon' };
+function normalizeState() {
+  for (const id in S.inv) { const i = S.inv[id]; if (LEGACY[i.sid]) i.sid = LEGACY[i.sid]; if (OLD_ST[i.status]) i.status = OLD_ST[i.status]; }
+  for (const id of Object.keys(S.spk)) if (LEGACY[id] && !S.spk[id]._legacy) { if (!S.spk[LEGACY[id]]) S.spk[LEGACY[id]] = { ...S.spk[id] }; S.spk[id]._legacy = true; }
+}
+function rebuild() {
+  const C = cfg(); applyBans(C); normalizeState();
+  const R10 = S.rp10 && Array.isArray(S.rp10.speakers) ? S.rp10 : null;
+  CONGS = R10 ? R10.congs : DATA.congs; for (const k in CONG) delete CONG[k]; CONGS.forEach(c => CONG[c.id] = c);
+  // --- orateurs ---
+  const sp = {}; const byNorm = {};
+  const baseSp = R10 ? [...R10.speakers.map(x => ({ ...x, id: pkey(x.name) })), ...DATA.speakers.filter(x => x.ext)] : DATA.speakers;
+  baseSp.forEach(s => { const k = norm(s.name); if (s.ext && byNorm[k]) return; const c = (DATA.contacts || {})[k] || {}; sp[s.id] = { ...s, talks: [...s.talks], phone: s.phone || c.phone || '', email: s.email || c.email || '' }; byNorm[k] = s.id; });
+  const keysN = Object.keys(byNorm);
+  const resolve = (sid, name) => { if (!sid || sp[sid]) return sid; if (LEGACY[sid] && sp[LEGACY[sid]]) return LEGACY[sid]; const nm = name || (sid.slice(2).replace(/-/g, ' ')); const k = norm(nm); if (byNorm[k]) return byNorm[k]; let best = null, bs = 0; for (const kk of keysN) { const v = sim(k, kk); if (v > bs) { bs = v; best = kk; } } return bs >= .86 ? byNorm[best] : sid; };
+  for (const id in S.inv) { const i = S.inv[id]; const r = resolve(i.sid, i.name); if (r !== i.sid) i.sid = r; }
+  for (const id in S.spk) {
+    if (S.spk[id]._legacy) continue;
+    const o = S.spk[id];
+    if (sp[id]) Object.assign(sp[id], o);
+    else if (o.custom) { sp[id] = { id, talks: [], phone: '', email: '', rem: '', ...o }; byNorm[norm(o.name)] = id; }
+  }
+  // --- historique ---
+  let hist;
+  if (S.imp && Array.isArray(S.imp.rows)) {
+    hist = S.imp.rows.map(r => ({ ...r }));
+    const keys = Object.keys(byNorm);
+    let k = 0;
+    hist.forEach(h => {
+      if (!h.s || isEventRow(h)) return;
+      let key = norm(h.s);
+      if (!byNorm[key]) { let best = null, bs = 0; for (const kk of keys) { const v = sim(key, kk); if (v > bs) { bs = v; best = kk; } } if (bs >= .86) key = best; }
+      if (byNorm[key]) h.sid = byNorm[key];
+      else { const id = 'i' + (k++); sp[id] = { id, name: h.s, cong: '', congExt: h.c, phone: h.ph || '', email: h.em || '', talks: [], rem: '', ext: true }; byNorm[key] = id; keys.push(key); h.sid = id; }
+      const s = sp[h.sid]; if (s.ext) { if (h.n && !s.talks.includes(h.n)) s.talks.push(h.n); if (h.c && h.c !== 'non précisée') s.congExt = h.c; if (!s.phone && h.ph) s.phone = h.ph; if (!s.email && h.em) s.email = h.em; }
+    });
+    // ajoute les dates S-99 non couvertes
+    DATA.history.filter(h => h.src === 'S-99').forEach(h => { if (!hist.some(x => x.n === h.n && Math.abs(daysBetween(x.d, h.d)) <= 2)) hist.push({ ...h }); });
+  } else hist = DATA.history.map(h => { const x = { ...h }; if (x.sid) { x.sid = resolve(x.sid, x.s); if (!sp[x.sid]) delete x.sid; } return x; });
+  hist.forEach(h => { if (C.moves[h.d]) h.d = C.moves[h.d]; h.ev = !h.sid && !!h.s && isEventRow(h); });
+  for (const id in S.inv) { const i = S.inv[id]; if (C.moves[i.date]) i.date = C.moves[i.date]; if (i.propD) i.propD = i.propD.map(d => C.moves[d] || d); }
+  hist.sort((a, b) => a.d < b.d ? -1 : 1);
+  Object.values(sp).forEach(s => s.talks.sort((a, b) => a - b));
+
+  const invs = Object.values(S.inv);
+  // --- par discours ---
+  const tLast = {}, tNext = {}, tCount = {}, tHist = {};
+  const pushT = (n, d, row) => { if (!n) return; (tHist[n] = tHist[n] || []).push(row); if (d <= TODAY) { tCount[n] = (tCount[n] || 0) + 1; if (!tLast[n] || d > tLast[n]) tLast[n] = d; } else if (!tNext[n] || d < tNext[n]) tNext[n] = d; };
+  // --- par orateur ---
+  const visits = {}; const sNext = {};
+  hist.forEach(h => {
+    pushT(h.n, h.d, { d: h.d, sid: h.sid, s: h.s, c: h.c, src: h.src });
+    if (h.sid) { if (h.d <= TODAY) (visits[h.sid] = visits[h.sid] || []).push({ d: h.d, n: h.n }); else if (!sNext[h.sid] || h.d < sNext[h.sid].d) sNext[h.sid] = { d: h.d, n: h.n, src: 'export' }; }
+  });
+  const histKeys = new Set(hist.filter(h => h.sid).map(h => h.sid + '|' + h.d));
+  const active = {}; const props = {}; const pend = {}; const resv = {}; const accs = {};
+  invs.forEach(i => {
+    if (i.status === 'venu' && i.date && !histKeys.has(i.sid + '|' + i.date)) { (visits[i.sid] = visits[i.sid] || []).push({ d: i.date, n: i.n }); pushT(i.n, i.date, { d: i.date, sid: i.sid, s: sp[i.sid]?.name || i.name }); }
+    if (ACTIVE.includes(i.status)) {
+      const rsv = RESERVED.includes(i.status);
+      if (!rsv && i.acc) (accs[i.sid] = accs[i.sid] || []).push(i);
+      else if (!rsv) { if (!pend[i.sid] || (i.upd || '') > (pend[i.sid].upd || '')) pend[i.sid] = i; }
+      else if (i.date && i.date >= TODAY) (resv[i.sid] = resv[i.sid] || []).push(i);
+      if (rsv && i.date && i.n && !hist.some(h => h.d === i.date && h.n === i.n)) pushT(i.n, i.date, { d: i.date, sid: i.sid, s: sp[i.sid]?.name, inv: 1 });
+      if (rsv && i.date && i.date >= TODAY && (!sNext[i.sid] || i.date < sNext[i.sid].d)) sNext[i.sid] = { d: i.date, n: i.n, src: 'inv' };
+      if (!rsv) [...new Set([...(i.propD || []), i.date].filter(Boolean))].forEach(d => (props[d] = props[d] || []).push(i));
+    }
+  });
+  Object.values(sp).forEach(s => {
+    const v = (visits[s.id] || []).sort((a, b) => a.d < b.d ? 1 : -1);
+    s.visits = v; s.last = v[0]?.d || ''; s.next = sNext[s.id] || null;
+    s.pending = pend[s.id] || null; s.reserved = (resv[s.id] || []).sort((a, b) => a.date < b.date ? -1 : 1);
+    s.accords = (accs[s.id] || []).sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1);
+    s.active = s.pending || s.accords[0] || s.reserved[0] || null;
+    s.done = []; v.forEach(x => { if (x.n && OUT[x.n] && !s.talks.includes(x.n)) { s.talks.push(x.n); s.done.push(x.n); } }); if (s.done.length) s.talks.sort((a, b) => a - b);
+    s.congName = U(s.cong ? (CONG[s.cong]?.name || s.cong) : (s.congExt ? s.congExt : 'Hors RP10')); s.local = isLocal(s);
+  });
+  // --- créneaux (week-ends) ---
+  const slots = {};
+  const allDates = hist.map(h => h.d);
+  hist.forEach(h => { (slots[h.d] = slots[h.d] || { d: h.d, rows: [], inv: null }).rows.push(h); });
+  let last = allDates.length ? allDates[allDates.length - 1] : TODAY;
+  const horizon = addDays(TODAY, 400);
+  while (last < horizon) { last = addDays(last, 7); if (last >= (C.switchDate || '9999') && toDate(last).getDay() === 6) last = addDays(last, 1); if (!slots[last]) slots[last] = { d: last, rows: [], inv: null }; }
+  invs.forEach(i => { if (i.date && RESERVED.includes(i.status)) { const sl = slots[i.date] = slots[i.date] || { d: i.date, rows: [], inv: null }; if (!sl.inv || i.upd > sl.inv.upd) sl.inv = i; } });
+  Object.values(slots).forEach(sl => {
+    const r = sl.rows.find(x => x.sid) || sl.rows.find(x => x.s) || sl.rows[0] || null;
+    sl.row = r;
+    if (sl.inv) { sl.st = sl.inv.status; sl.sid = sl.inv.sid; sl.n = sl.inv.n || 0; }
+    else if (r && r.ev) { sl.st = 'event'; }
+    else if (r && (r.sid || r.s)) { sl.st = sl.d <= TODAY ? 'fait' : 'prog'; sl.sid = r.sid; sl.n = r.n; }
+    else sl.st = 'libre';
+    sl.free = sl.st === 'libre';
+    const so = sl.sid ? sp[sl.sid] : null; sl.loc = so ? (isLocal(so) ? 'L' : 'E') : (sl.row && !sl.row.ev && sl.row.s ? (U(sl.row.c) === 'BUSSY' ? 'L' : 'E') : '');
+  });
+  for (const d in C.events) {
+    const sl = slots[d] = slots[d] || { d, rows: [], inv: null };
+    if (!sl.sid || !sl.inv) { sl.st = 'event'; sl.row = { d, s: C.events[d], c: '', ev: true }; sl.free = false; sl.loc = ''; sl.sid = null; sl.n = 0; }
+  }
+  for (const f in C.moves) if (slots[f] && !slots[f].rows.length && !slots[f].inv) delete slots[f];
+  const slotList = Object.values(slots).sort((a, b) => a.d < b.d ? -1 : 1);
+  const outs = Object.values(S.out || {}).sort((a, b) => a.date < b.date ? -1 : 1);
+  Object.values(sp).forEach(x => x.outs = outs.filter(o => o.sid === x.id));
+  M = { C, sp, hist, invs, props, outs, tLast, tNext, tCount, tHist, slots, slotList, spList: Object.values(sp) };
+}
+function spName(sid, fallback) { return M.sp[sid]?.name || fallback || '—'; }
+function monthBal(iso) {
+  const k = iso.slice(0, 7); const L = M.slotList.filter(s => s.d.slice(0, 7) === k && s.st !== 'event');
+  const r = { L: 0, E: 0, F: 0 }; L.forEach(s => { if (s.free) r.F++; else if (s.loc === 'L') r.L++; else if (s.loc === 'E') r.E++; }); return r;
+}
+const outCong = o => o.cong && CONG[o.cong] ? U(CONG[o.cong].name) : U(o.congName || '—');
+const outOn = (sid, d) => (M.outs || []).find(o => o.sid === sid && Math.abs(daysBetween(o.date, d)) <= 1);
+function hintFor(iso) { const b = monthBal(iso); return b.L < b.E ? 'L' : b.E < b.L ? 'E' : ''; }
+const HINT = { L: 'Priorité : local', E: 'Priorité : extérieur', '': 'Local ou extérieur' };
+const freeSlots = (from = TODAY, max = 12) => M.slotList.filter(s => s.d > from && s.free).slice(0, max);
+
+/* ================== SUGGESTIONS ================== */
+function talkCandidates(n, opts = {}) {
+  const minS = +M.C.minSpk || 6, minL = +M.C.minLocal || 0;
+  const res = [];
+  M.spList.forEach(s => {
+    if (!s.talks.includes(n)) return;
+    if (opts.cong && s.cong !== opts.cong && !(opts.cong === '_ext' && !s.cong)) return;
+    if (s.ext) return;
+    if (opts.type === 'L' && !s.local) return; if (opts.type === 'E' && s.local) return;
+    const busy = !!(s.next || s.active);
+    const recent = s.last && monthsSince(s.last) < (s.local ? minL : minS);
+    const grp = busy ? 4 : recent ? 3 : s.last ? 1 : 2;
+    res.push({ s, grp, busy, recent });
+  });
+  res.sort((a, b) => a.grp - b.grp || (b.s.local - a.s.local) || (a.grp === 1 ? (a.s.last < b.s.last ? -1 : 1) : a.s.name.localeCompare(b.s.name)));
+  return res;
+}
+function talkPool(opts = {}) {
+  const minT = +M.C.minTalk || 12;
+  return DATA.outlines.filter(o => !o.ban && OUT[o.n]).map(o => {
+    const last = M.tLast[o.n] || '', next = M.tNext[o.n] || '';
+    const cands = talkCandidates(o.n).filter(c => !c.busy && !c.recent);
+    return { o, last, next, recent: last && monthsSince(last) < minT, cands, nCands: cands.length };
+  });
+}
+function stalestTalksFor(s, k = 3) {
+  const minT = +M.C.minTalk || 12;
+  return s.talks.filter(n => OUT[n] && !OUT[n].ban && !M.tNext[n]).map(n => ({ n, last: M.tLast[n] || '' }))
+    .sort((a, b) => (a.last || '0') < (b.last || '0') ? -1 : 1)
+    .map(t => ({ ...t, recent: t.last && monthsSince(t.last) < minT })).slice(0, k);
+}
+
+/* ================== VUES ================== */
+const V = { tab: 'accueil', plan: { past: false }, sug: { mode: 'discours', cong: '', filt: 'dispo', q: '', type: '' }, ora: { q: '', cong: 'Bussy', sort: 'last', lim: 60 }, loc: { sort: 'prio', tl: 30 }, dis: { q: '', filt: 'tous', sort: 'last', lim: 80 } };
+const TABS = [
+  ['accueil', 'Accueil', '<path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>'],
+  ['planning', 'Planning', '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'],
+  ['bussy', 'Bussy', '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-6h4v6"/>'],
+  ['suggestions', 'Suggestions', '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>'],
+  ['orateurs', 'Orateurs', '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'],
+  ['discours', 'Discours', '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/>']
+];
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(([k, l, p]) => `<button class="${V.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${l}</button>`).join('');
+}
+let renderPending = false;
+function render() {
+  if (renderPending) return; renderPending = true;
+  requestAnimationFrame(() => {
+    renderPending = false; if (!M.C) return;
+    const ae = document.activeElement; const keep = ae && ae.id && ae.closest('#main') ? { id: ae.id, s: ae.selectionStart } : null;
+    renderTabs();
+    $('#main').innerHTML = ({ accueil: vHome, planning: vPlan, bussy: vLocal, suggestions: vSug, orateurs: vOra, discours: vDis })[V.tab]();
+    if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) { } } }
+  });
+}
+const pill = (st, txt) => `<span class="pill p-${st}">${esc(txt || ({ libre: 'Libre', prog: 'Programmé', fait: 'Effectué', event: 'Événement' }[st] || STATUS[st]?.s || st))}</span>`;
+function dateBox(iso) { const d = toDate(iso); return `<div class="date ${iso < TODAY ? 'past' : ''}"><b>${d.getDate()}</b><span>${F_MON.format(d).replace('.', '')}</span></div>`; }
+function slotRow(sl) {
+  let t, s;
+  if (sl.st === 'libre') { const pr = (M.props[sl.d] || []); t = '<span class="muted">Non attribué</span>'; s = esc(fMed(sl.d) + ' · ' + HINT[hintFor(sl.d)]) + (pr.length ? '<br><span style="color:var(--blueI)">Proposé : ' + esc(pr.map(i => firstName(spName(i.sid)) + ' ' + (spName(i.sid).split(' ').slice(-1)[0] || '').slice(0, 1) + '.').join(', ')) + '</span>' : ''); }
+  else if (sl.st === 'event') { t = esc(sl.row.s || sl.row.c); s = fMed(sl.d); }
+  else { const sp = M.sp[sl.sid]; t = esc(spName(sl.sid, sl.row?.s || sl.inv?.name)); s = esc((sp ? sp.congName : U(sl.row?.c || '')) + ' · ' + (sl.n ? 'n° ' + sl.n + ' ' + (OUT[sl.n]?.title || '') : 'Thème : à préciser')); }
+  const saisi = sl.inv && ['confirme', 'rappel', 'venu'].includes(sl.inv.status) ? `<span title="Saisi dans ${esc(M.C.appli)}" class="chk ${sl.inv.saisi ? 'on' : ''}" data-act="saisi" data-v="${sl.inv.id}">${sl.inv.saisi ? '✓' : ''}</span>` : '';
+  const warn = sl.n && OUT[sl.n]?.ban && sl.d >= (OUT[sl.n].banFrom || '0') && sl.d >= TODAY ? '<span class="pill p-ban">Plan retiré</span>' : '';
+  const loc = sl.loc ? `<span class="tag ${sl.loc === 'L' ? 'old' : ''}" style="margin:0">${sl.loc === 'L' ? 'Local' : 'Ext.'}</span>` : '';
+  return `<div class="row" data-act="slot" data-v="${sl.d}">${dateBox(sl.d)}<div class="main"><div class="t">${t}</div><div class="s">${s}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${sl.inv ? invPill(sl.inv) : pill(sl.st)}${warn}<div class="rowgap" style="gap:6px">${loc}${saisi}</div></div></div>`;
+}
+function todos() {
+  const out = [];
+  const C = M.C;
+  M.invs.forEach(i => {
+    const nm = spName(i.sid, i.name);
+    if (['confirme'].includes(i.status) && i.date && i.date >= TODAY && daysBetween(TODAY, i.date) <= 9) out.push({ p: 1, ic: '✉️', bg: 'var(--teal)', t: `Rappel J-7 – ${nm}`, s: fShort(i.date), act: 'inv', v: i.id });
+    if (['contact', 'discussion'].includes(i.status) && i.date && i.n) out.push({ p: 2, ic: '✅', bg: 'var(--green)', t: `Confirmation – ${nm}`, s: fShort(i.date), act: 'inv', v: i.id });
+    if (['confirme', 'rappel', 'venu'].includes(i.status) && !i.saisi) out.push({ p: 3, ic: '📝', bg: 'var(--amber)', t: `Saisie planning – ${nm}`, s: i.date ? fShort(i.date) : 'Date à préciser', act: 'inv', v: i.id, tick: i.id });
+    if (i.n && OUT[i.n]?.ban && ACTIVE.includes(i.status) && (!i.date || i.date >= (OUT[i.n].banFrom || '0'))) out.push({ p: 0, ic: '⚠️', bg: 'var(--red)', t: `Plan retiré n° ${i.n} – ${nm}`, s: OUT[i.n].banWhy, act: 'inv', v: i.id });
+    if (['confirme', 'rappel'].includes(i.status) && i.date && i.date < TODAY) out.push({ p: 2, ic: '👋', bg: 'var(--grey)', t: `Présence à confirmer – ${nm}`, s: fShort(i.date), act: 'inv', v: i.id });
+    if (['contact'].includes(i.status)) { const last = (i.log || []).slice(-1)[0]?.at || i.upd; if (last && daysBetween(last.slice(0, 10), TODAY) >= 10) out.push({ p: 4, ic: '⏳', bg: 'var(--blue)', t: `Relance – ${nm}`, s: `Sans réponse : ${daysBetween(last.slice(0, 10), TODAY)} j`, act: 'inv', v: i.id }); }
+  });
+  (M.outs || []).filter(o => !o.saisi && o.date >= addDays(TODAY, -14)).forEach(o => out.push({ p: 3, ic: '🚗', bg: 'var(--blue)', t: `Saisie planning – sortie ${spName(o.sid)}`, s: `${fShort(o.date)} · ${outCong(o)}`, act: 'out', v: o.id, tick: o.id, tickAct: 'outsaisi' }));
+  return out.sort((a, b) => a.p - b.p);
+}
+function vHome() {
+  const next = M.slotList.find(s => s.d >= TODAY && !s.free && s.st !== 'event');
+  const up = M.slotList.filter(s => s.d >= TODAY && s.d <= addDays(TODAY, 7 * 12));
+  const free = up.filter(s => s.free);
+  const td = todos();
+  let h = '';
+  if (next) {
+    const sp = M.sp[next.sid];
+    h += `<div class="hero" data-act="slot" data-v="${next.d}"><div class="k">Prochain discours · ${esc(ago(next.d))}</div><div class="n">${esc(spName(next.sid, next.row?.s))}</div><div class="d">${esc(fLong(next.d))}<br>${esc(next.n ? 'n° ' + next.n + ' – ' + (OUT[next.n]?.title || '') : 'Thème : à préciser')}${sp ? '<br>' + esc(sp.congName) : ''}</div></div>`;
+  }
+  h += `<div class="kpis"><div class="kpi"><b>${free.length}</b><span>Week-ends libres (3 mois)</span></div><div class="kpi" data-act="encours" style="cursor:pointer"><b>${M.invs.filter(i => ['contact', 'discussion'].includes(i.status)).length}</b><span>En attente ›</span></div><div class="kpi"><b>${td.length}</b><span>Actions</span></div></div>`;
+  h += `<h3>À faire</h3>`;
+  h += td.length ? `<div class="list">${td.map(t => `<div class="todo" data-act="${t.act}" data-v="${t.v}"><div class="ic" style="background:${t.bg}">${t.ic}</div><div class="main"><div style="font-weight:600">${esc(t.t)}</div><div class="small muted">${esc(t.s)}</div></div>${t.tick ? `<span class="chk" data-act="${t.tickAct || 'saisi'}" data-v="${t.tick}" style="width:28px;height:28px"></span>` : ''}</div>`).join('')}</div>` : `<div class="card empty">Aucune action en attente</div>`;
+  const months = [...new Set(up.map(s => s.d.slice(0, 7)))].slice(0, 4);
+  h += `<h3>Équilibre local / extérieur</h3><div class="card">${months.map(m => { const b = monthBal(m + '-01'); return `<div class="kv"><span>${esc(new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(toDate(m + '-01')))}</span><span><b>${b.L}</b> Bussy · <b>${b.E}</b> ext.${b.F ? ' · <span style="color:var(--redI)">' + b.F + ' libre' + (b.F > 1 ? 's' : '') + '</span>' : ''}</span></div>`; }).join('')}<p class="small muted" style="margin:6px 0 0">Objectif : 50 / 50</p></div>`;
+  h += `<h3>Week-ends libres (3 mois)</h3>`;
+  h += free.length ? `<div class="list">${free.map(slotRow).join('')}</div>` : `<div class="card empty">Aucun week-end libre</div>`;
+  h += `<p class="small muted" style="text-align:center;margin-top:18px">Export : ${esc(fMed(S.imp?.date || DATA.exportDate))} · S-99 : ${esc(fMed(DATA.s99Date))}</p>`;
+  return h;
+}
+function vPlan() {
+  const from = V.plan.past ? '0000' : addDays(TODAY, -21);
+  const list = M.slotList.filter(s => s.d >= from && s.d <= addDays(TODAY, 365));
+  let h = `<div class="seg"><button class="${!V.plan.past ? 'on' : ''}" data-act="planpast" data-v="0">À venir</button><button class="${V.plan.past ? 'on' : ''}" data-act="planpast" data-v="1">Historique</button></div>`;
+  let curM = '';
+  const blocks = [];
+  let buf = [];
+  let curK = '';
+  const flush = () => { if (buf.length) { const b = monthBal(curK + '-01'); blocks.push(`<h3 style="display:flex;justify-content:space-between"><span>${esc(curM)}</span><span style="text-transform:none;letter-spacing:0">${b.L} Bussy · ${b.E} ext.${b.F ? ' · ' + b.F + ' libre' + (b.F > 1 ? 's' : '') : ''}</span></h3><div class="list">${buf.join('')}</div>`); } buf = []; };
+  (V.plan.past ? [...list].reverse() : list).forEach(sl => {
+    const m = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(toDate(sl.d));
+    if (m !== curM) { flush(); curM = m; curK = sl.d.slice(0, 7); }
+    buf.push(slotRow(sl));
+  });
+  flush();
+  return h + blocks.join('');
+}
+function vSug() {
+  const st = V.sug;
+  let h = `<div class="seg"><button class="${st.mode === 'discours' ? 'on' : ''}" data-act="sugmode" data-v="discours">Par discours</button><button class="${st.mode === 'orateur' ? 'on' : ''}" data-act="sugmode" data-v="orateur">Par orateur (ext.)</button></div>`;
+  const free = freeSlots(TODAY, 3);
+  if (free.length) h += `<div class="card small"><div style="font-weight:600;margin-bottom:2px">Week-ends libres</div>${free.map(s => `<div class="kv"><span>${esc(fMed(s.d))}</span><span>${HINT[hintFor(s.d)]}</span></div>`).join('')}</div>`;
+  if (st.mode === 'discours') h += `<div class="seg">${[['', 'Tous'], ['L', 'Bussy (local)'], ['E', 'Extérieurs']].map(([k, l]) => `<button class="${st.type === k ? 'on' : ''}" data-act="sugtype" data-v="${k}">${l}</button>`).join('')}</div>`;
+  if (st.mode !== 'discours' || st.type !== 'L') h += congSelect('sugcong', st.cong);
+  if (st.mode === 'discours') {
+    h += `<div class="chips">${[['dispo', 'Disponibles'], ['jamais', 'Non présentés depuis 2023'], ['apv', '★ À pourvoir'], ['tous', 'Tous']].map(([k, l]) => `<button class="chip ${st.filt === k ? 'on' : ''}" data-act="sugfilt" data-v="${k}">${l}</button>`).join('')}</div>`;
+    let pool = talkPool();
+    if (st.cong || st.type) pool.forEach(p => { p.cands = talkCandidates(p.o.n, { cong: st.type === 'L' ? '' : st.cong, type: st.type }).filter(c => !c.busy && !c.recent); p.nCands = p.cands.length; });
+    pool.forEach(p => p.nLoc = p.cands.filter(c => c.s.local).length);
+    pool = pool.filter(p => !p.next);
+    if (st.filt === 'dispo') pool = pool.filter(p => !p.recent);
+    if (st.filt === 'jamais') pool = pool.filter(p => !p.last);
+    if (st.filt === 'apv') pool = pool.filter(p => p.o.apv);
+    pool = pool.filter(p => p.nCands > 0 || st.filt === 'tous');
+    pool.sort((a, b) => (a.last || '0') < (b.last || '0') ? -1 : (a.last || '0') > (b.last || '0') ? 1 : b.nCands - a.nCands);
+    h += `<p class="small muted" style="margin:0 2px 8px">${pool.length} discours · tri : dernière présentation</p>`;
+    h += pool.length ? `<div class="list">${pool.slice(0, 120).map(p => `<div class="row" data-act="talk" data-v="${p.o.n}"><div class="date" style="background:var(--blue);color:var(--blueI)"><b style="font-size:16px">${p.o.n}</b><span>n°</span></div><div class="main"><div class="t">${esc(p.o.title)}</div><div class="s">Dernier : ${p.last ? esc(fMY(p.last)) : 'aucun depuis 2023'} · Orateurs : ${p.nCands}${p.nLoc && st.type !== 'L' ? ' (local : ' + p.nLoc + ')' : ''}</div></div>${p.o.rev ? pill('contact', 'Révisé') : ''}${p.o.apv ? pill('apv', '★') : ''}</div>`).join('')}</div>` : `<div class="card empty">Aucun discours ne correspond.</div>`;
+  } else {
+    let L = M.spList.filter(s => s.talks.length && !s.next && !s.active && !s.ext && !s.local && (!st.cong || s.cong === st.cong));
+    const minS = +M.C.minSpk || 6, minL = +M.C.minLocal || 0;
+    L = L.filter(s => !(s.last && monthsSince(s.last) < (s.local ? minL : minS)));
+    L.forEach(s => s._st = stalestTalksFor(s, 3));
+    L = L.filter(s => s._st.length);
+    L.sort((a, b) => (a.last ? 0 : 1) - (b.last ? 0 : 1) || (a.last < b.last ? -1 : a.last > b.last ? 1 : a.name.localeCompare(b.name)));
+    h += `<p class="small muted" style="margin:0 2px 8px">Extérieurs · tri : dernier passage · orateurs de Bussy : onglet Bussy</p>`;
+    const rowS = s => `<div class="row" data-act="spk" data-v="${s.id}"><div class="main"><div class="t">${esc(s.name)}</div><div class="s">${esc(s.congName)} · Dernier : ${s.last ? esc(fMY(s.last)) : 'aucun depuis 2023'}</div><div>${s._st.map(t => `<span class="tag ${t.recent ? 'recent' : 'old'}">${t.n}</span>`).join('')}</div></div><button class="btn sm sec" data-act="${s.local ? 'plan' : 'invite'}" data-v="${s.id}">${s.local ? 'Planifier' : 'Inviter'}</button></div>`;
+    const sec = (arr, title) => arr.length ? `<h3>${title} (${arr.length})</h3><div class="list">${arr.slice(0, 150).map(rowS).join('')}</div>` : '';
+    h += sec(L, 'Extérieurs – circonscription');
+  }
+  return h;
+}
+function congSelect(act, val) {
+  return `<select class="search" data-act="${act}"><option value="">Toutes les assemblées</option>${CONGS.map(c => `<option value="${esc(c.id)}" ${val === c.id ? 'selected' : ''}>${esc(U(c.name))}${c.id === LOCAL ? ' (LOCAL)' : ''}</option>`).join('')}</select>`;
+}
+function vOra() {
+  const st = V.ora;
+  let h = '';
+  h += `<input class="search" id="oraq" placeholder="Orateur ou n° de discours" value="${esc(st.q)}" data-act="oraq">`;
+  h += congSelect('oracong', st.cong);
+  h += `<div class="chips">${[['last', 'Dernier passage'], ['name', 'Nom'], ['visits', 'Nb de passages']].map(([k, l]) => `<button class="chip ${st.sort === k ? 'on' : ''}" data-act="orasort" data-v="${k}">${l}</button>`).join('')}</div>`;
+  if (st.cong && CONG[st.cong]) h += congCard(CONG[st.cong]);
+  const q = st.q.trim();
+  const qn = norm(q), qnum = /^\d+$/.test(q) ? +q : 0;
+  let L = M.spList.filter(s => !s.ext && (!st.cong || s.cong === st.cong) && (!q || (qnum ? s.talks.includes(qnum) : norm(s.name + ' ' + s.congName).includes(qn) || qn.split(' ').every(w => norm(s.name + ' ' + s.congName).includes(w)))));
+  if (st.sort === 'name') L.sort((a, b) => a.name.localeCompare(b.name));
+  else if (st.sort === 'visits') L.sort((a, b) => b.visits.length - a.visits.length || a.name.localeCompare(b.name));
+  else L.sort((a, b) => (a.last ? 0 : 1) - (b.last ? 0 : 1) || (a.last < b.last ? -1 : a.last > b.last ? 1 : a.name.localeCompare(b.name)));
+  h += `<p class="small muted" style="margin:0 2px 8px">${L.length} orateur${L.length > 1 ? 's' : ''}${qnum ? ' · discours n° ' + qnum : ''}</p>`;
+  h += L.length ? `<div class="list">${L.slice(0, st.lim).map(spRow).join('')}</div>${L.length > st.lim ? `<span class="more" data-act="oramore">Afficher plus</span>` : ''}` : `<div class="card empty">Aucun résultat</div>`;
+  h += `<div class="btns"><button class="btn ghost" data-act="newspk">+ Nouvel orateur</button><label class="btn ghost" style="position:relative;overflow:hidden">Importer RP10<input type="file" id="rp10file" accept=".xlsx" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div><p class="small muted" style="text-align:center;margin:0">RP10 : ${S.rp10 ? esc(fMed(S.rp10.date)) : 'version intégrée (' + esc(fMed(DATA.rp10Date || DATA.exportDate)) + ')'}</p>`;
+  return h;
+}
+function spRow(s) {
+  const right = s.next ? pill('confirme', fMed(s.next.d).replace(/ \d{4}$/, '')) : s.active ? invPill(s.active) : '';
+  return `<div class="row" data-act="spk" data-v="${s.id}"><div class="main"><div class="t">${esc(s.name)}</div><div class="s">${esc(s.congName)} · Dernier : ${s.last ? esc(fMY(s.last)) : '—'} · ${s.talks.length} plans</div></div>${right}</div>`;
+}
+function congCard(c) {
+  const cd = c.cd || {};
+  return `<div class="card"><div style="font-weight:600;margin-bottom:4px">${esc(U(c.name))}</div>
+  <div class="kv"><span>Salle</span><span>${esc(c.address || '—')}</span></div>
+  ${c.phone ? `<div class="kv"><span>Tél. salle</span><span>${esc(c.phone)}</span></div>` : ''}
+  <div class="kv"><span>Coord. discours</span><span>${esc(cd.name || '—')}${cd.phone ? `<br><a href="${telHref(cd.phone)}">${esc(cd.phone)}</a>` : ''}${cd.email ? `<br><a href="mailto:${esc(cd.email)}">${esc(cd.email)}</a>` : ''}</span></div>
+  ${c.instr ? `<div class="note" style="margin-bottom:0">${esc(c.instr)}</div>` : ''}</div>`;
+}
+function vDis() {
+  const st = V.dis;
+  let h = `<input class="search" id="disq" placeholder="Thème ou n°" value="${esc(st.q)}" data-act="disq">`;
+  h += `<div class="chips">${[['tous', 'Tous'], ['dispo', 'Disponibles'], ['prevus', 'Programmés'], ['apv', '★ À pourvoir'], ['ban', 'Retirés']].map(([k, l]) => `<button class="chip ${st.filt === k ? 'on' : ''}" data-act="disfilt" data-v="${k}">${l}</button>`).join('')}</div>`;
+  h += `<div class="chips">${[['last', 'Ancienneté'], ['num', 'Numéro']].map(([k, l]) => `<button class="chip ${st.sort === k ? 'on' : ''}" data-act="dissort" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const q = st.q.trim(); const qn = norm(q);
+  const minT = +M.C.minTalk || 12;
+  let L = DATA.outlines.filter(o => {
+    if (q && !(String(o.n) === q || norm(o.title).includes(qn) || qn.split(' ').every(w => norm(o.title).includes(w)))) return false;
+    const last = M.tLast[o.n];
+    if (st.filt === 'dispo') return !o.ban && !M.tNext[o.n] && !(last && monthsSince(last) < minT);
+    if (st.filt === 'prevus') return !!M.tNext[o.n];
+    if (st.filt === 'apv') return o.apv;
+    if (st.filt === 'ban') return o.ban;
+    return true;
+  });
+  if (st.sort === 'last') L.sort((a, b) => (a.ban - b.ban) || ((M.tLast[a.n] || '0') < (M.tLast[b.n] || '0') ? -1 : (M.tLast[a.n] || '0') > (M.tLast[b.n] || '0') ? 1 : a.n - b.n));
+  else L.sort((a, b) => a.n - b.n);
+  h += `<p class="small muted" style="margin:0 2px 8px">${L.length} discours</p>`;
+  h += `<div class="list">${L.slice(0, st.lim).map(o => {
+    const last = M.tLast[o.n], next = M.tNext[o.n];
+    const nb = M.spList.filter(s => s.talks.includes(o.n) && s.cong).length;
+    return `<div class="row" data-act="talk" data-v="${o.n}"><div class="date" style="background:${o.ban ? 'var(--red)' : 'var(--blue)'};color:${o.ban ? 'var(--redI)' : 'var(--blueI)'}"><b style="font-size:16px">${o.n}</b><span>n°</span></div><div class="main"><div class="t" style="${o.ban ? 'text-decoration:line-through' : ''}">${esc(o.title)}</div><div class="s">${o.ban ? esc(o.banWhy) : (o.rev ? 'Révisé avr. 2026 · ' : '') + (next ? 'Programmé : ' + esc(fMed(next)) : 'Dernier : ' + (last ? esc(fMY(last)) : 'aucun depuis 2023')) + ' · Orateurs : ' + nb}</div></div>${o.apv ? pill('apv', '★') : ''}</div>`;
+  }).join('')}</div>${L.length > st.lim ? `<span class="more" data-act="dismore">Afficher plus</span>` : ''}`;
+  return h;
+}
+
+function localStats() {
+  const firstD = M.hist.filter(h => h.sid).map(h => h.d)[0] || TODAY;
+  const years = Math.max(daysBetween(firstD, TODAY) / 365.25, 0.25);
+  const y1 = addDays(TODAY, -365);
+  const L = M.spList.filter(s => s.local && !s.ext).map(s => {
+    const past = s.visits.length, last12 = s.visits.filter(v => v.d > y1).length;
+    const fut = M.slotList.filter(x => x.d > TODAY && x.sid === s.id && !x.free).length;
+    return { s, past, last12, fut, avg: past / years, last: s.last };
+  });
+  return { L, years, firstD };
+}
+function outRow(o) {
+  return `<div class="row" data-act="out" data-v="${o.id}">${dateBox(o.date)}<div class="main"><div class="t">${esc(spName(o.sid))}</div><div class="s">→ ${esc(outCong(o))}${o.horaire ? ' · ' + esc(o.horaire) : ''} · ${o.n ? 'n° ' + o.n + ' ' + esc(OUT[o.n]?.title || '') : 'Thème non précisé'}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="pill p-contact">Sortie</span><span class="chk ${o.saisi ? 'on' : ''}" data-act="outsaisi" data-v="${o.id}">${o.saisi ? '✓' : ''}</span></div></div>`;
+}
+function outTalkOpts(sid, sel) {
+  const sp0 = M.sp[sid]; const mine = sp0 ? sp0.talks.filter(n => OUT[n] && !OUT[n].ban) : [];
+  return `<option value="0">— non précisé —</option>${mine.length ? `<optgroup label="Ses discours">${mine.map(n => `<option value="${n}" ${n === sel ? 'selected' : ''}>${esc(talkLabel(n))}</option>`).join('')}</optgroup>` : ''}<optgroup label="Tous">${DATA.outlines.filter(x => !x.ban && !mine.includes(x.n)).map(x => `<option value="${x.n}" ${x.n === sel ? 'selected' : ''}>${esc(talkLabel(x.n))}</option>`).join('')}</optgroup>`;
+}
+function openOut(id, presetSid) {
+  const o = id ? S.out[id] : { sid: presetSid || '', date: '', cong: '', congName: '', horaire: '', n: 0, notes: '', saisi: false };
+  const locals = M.spList.filter(x => x.local && !x.ext).sort((a, b) => a.name.localeCompare(b.name));
+  const sp0 = M.sp[o.sid];
+  const mine = sp0 ? sp0.talks.filter(n => OUT[n] && !OUT[n].ban) : [];
+  const congOpts = CONGS.filter(c => c.id !== LOCAL).map(c => `<option value="${esc(c.id)}" ${o.cong === c.id ? 'selected' : ''}>${esc(U(c.name))}</option>`).join('');
+  const isOther = id && !o.cong;
+  const h = `<div class="card">
+  <div class="field"><label>Orateur de Bussy</label><select id="o-sid"><option value="">— choisir —</option>${locals.map(x => `<option value="${x.id}" ${x.id === o.sid ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+  <div class="field"><label>Date</label><input type="date" id="o-date" value="${esc(o.date)}"></div>
+  <div class="field"><label>Assemblée</label><select id="o-cong"><option value="">— choisir —</option>${congOpts}<option value="_autre" ${isOther ? 'selected' : ''}>Autre (hors RP10)…</option></select></div>
+  <div class="field" id="o-other" style="${isOther ? '' : 'display:none'}"><label>Nom de l’assemblée</label><input id="o-congName" value="${esc(o.congName || '')}" placeholder="Ex. : Meaux-Centre"></div>
+  <div id="o-info" class="small muted" style="margin:-4px 2px 6px">${o.cong && CONG[o.cong] ? esc('Salle : ' + (CONG[o.cong].address || '—') + (CONG[o.cong].cd?.name ? ' · Coord. : ' + CONG[o.cong].cd.name : '')) : ''}</div>
+  <div class="field"><label>Jour et heure (facultatif)</label><input id="o-horaire" value="${esc(o.horaire || '')}" placeholder="Ex. : samedi 10h, dimanche 14h"></div>
+  <div class="field"><label>Thème (facultatif)</label><select id="o-n"><option value="0">— non précisé —</option>${mine.length ? `<optgroup label="Ses discours">${mine.map(n => `<option value="${n}" ${n === o.n ? 'selected' : ''}>${esc(talkLabel(n))}</option>`).join('')}</optgroup>` : ''}<optgroup label="Tous">${DATA.outlines.filter(x => !x.ban && !mine.includes(x.n)).map(x => `<option value="${x.n}" ${x.n === o.n ? 'selected' : ''}>${esc(talkLabel(x.n))}</option>`).join('')}</optgroup></select></div>
+  <div class="field"><label>Notes</label><textarea id="o-notes" style="min-height:60px">${esc(o.notes || '')}</textarea></div>
+  ${id ? `<div class="sel" data-act="outsaisi" data-v="${id}" style="padding:10px;margin:8px 0;border-radius:12px;background:${o.saisi ? 'var(--green)' : 'var(--amber)'}"><span class="chk ${o.saisi ? 'on' : ''}" style="background:${o.saisi ? '' : '#fff'}">${o.saisi ? '✓' : ''}</span><div class="main"><div style="font-weight:600">Saisie planning</div><div class="small muted">${o.saisi ? 'Effectuée' : 'À faire'}</div></div></div>` : ''}
+  <button class="btn block" data-act="outsave" data-v="${id || ''}">Enregistrer</button></div>
+  ${id ? `<div class="btns"><button class="btn danger" data-act="outdel" data-v="${id}">Supprimer</button></div>` : ''}`;
+  openSheet(id ? 'Sortie extérieure' : 'Nouvelle sortie', h, { kind: 'out', id: id || '' });
+}
+function vLocal() {
+  const st = V.loc; const { L, years, firstD } = localStats();
+  const y1 = addDays(TODAY, -365);
+  const past12 = M.slotList.filter(x => x.d > y1 && x.d <= TODAY && x.loc);
+  const loc12 = past12.filter(x => x.loc === 'L').length;
+  const avgAll = L.length ? L.reduce((a, x) => a + x.avg, 0) / L.length : 0;
+  let h = `<div class="kpis"><div class="kpi"><b>${L.length}</b><span>Orateurs</span></div><div class="kpi"><b>${loc12}</b><span>Discours locaux (12 mois)</span></div><div class="kpi"><b>${past12.length ? Math.round(loc12 / past12.length * 100) : 0} %</b><span>Part locale (12 mois)</span></div></div>`;
+  const outsUp = (M.outs || []).filter(o => o.date >= addDays(TODAY, -7));
+  h += `<h3 style="display:flex;justify-content:space-between;align-items:center"><span>Sorties extérieures</span><button class="btn sm sec" data-act="outnew">+ Sortie</button></h3>`;
+  h += outsUp.length ? `<div class="list">${outsUp.map(outRow).join('')}</div>` : `<div class="card empty">Aucune sortie à venir</div>`;
+  const up = M.slotList.filter(x => x.d >= TODAY && x.loc === 'L');
+  h += `<h3>Programmés</h3>` + (up.length ? `<div class="list">${up.map(slotRow).join('')}</div>` : `<div class="card empty">Aucun</div>`);
+  const sorters = {
+    prio: (a, b) => (a.fut - b.fut) || (a.avg - b.avg) || ((a.last || '0') < (b.last || '0') ? -1 : 1),
+    last: (a, b) => (a.last || '0') < (b.last || '0') ? -1 : (a.last || '0') > (b.last || '0') ? 1 : 0,
+    avg: (a, b) => a.avg - b.avg,
+    name: (a, b) => a.s.name.localeCompare(b.s.name)
+  };
+  L.sort(sorters[st.sort] || sorters.prio);
+  h += `<h3>Équilibre par orateur</h3><div class="chips">${[['prio', 'Priorité'], ['last', 'Dernier passage'], ['avg', 'Moyenne / an'], ['name', 'Nom']].map(([k, l]) => `<button class="chip ${st.sort === k ? 'on' : ''}" data-act="locsort" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const fmtN = x => x.toFixed(1).replace('.', ',');
+  h += `<div class="list">${L.map(x => { const lo = x.avg < avgAll * 0.75, hi = x.avg > avgAll * 1.25; return `<div class="row" data-act="spk" data-v="${x.s.id}"><div class="main"><div class="t">${esc(x.s.name)}</div><div><span class="tag ${lo ? 'old' : ''}" style="${hi ? 'background:var(--amber);color:var(--amberI)' : ''}">${fmtN(x.avg)} / an</span><span class="tag">12 mois : ${x.last12}</span><span class="tag">Dernier : ${x.last ? esc(fMY(x.last)) : '—'}</span>${x.fut ? `<span class="tag on">Prévu : ${x.fut}</span>` : ''}${x.s.outs?.filter(o => o.date >= addDays(TODAY, -365)).length ? `<span class="tag" style="background:var(--blue);color:var(--blueI)">Sorties 12 mois : ${x.s.outs.filter(o => o.date >= addDays(TODAY, -365)).length}</span>` : ''}</div></div>${x.fut ? '' : `<button class="btn sm sec" data-act="plan" data-v="${x.s.id}">Planifier</button>`}</div>`; }).join('')}</div>`;
+  h += `<p class="small muted" style="margin:-4px 2px 10px">Moyenne depuis ${esc(fMY(firstD))} (${fmtN(years)} ans) · moyenne locale ${fmtN(avgAll)} / an · vert : sous la moyenne · orange : au-dessus</p>`;
+  // répertoire local
+  const map = {};
+  L.forEach(x => x.s.talks.forEach(n => { if (OUT[n] && !OUT[n].ban) (map[n] = map[n] || []).push(x.s); }));
+  const T = Object.keys(map).map(Number).filter(n => !M.tNext[n]).sort((a, b) => (M.tLast[a] || '0') < (M.tLast[b] || '0') ? -1 : (M.tLast[a] || '0') > (M.tLast[b] || '0') ? 1 : a - b);
+  h += `<h3>Répertoire local – par ancienneté</h3><div class="list">${T.slice(0, st.tl).map(n => `<div class="row" data-act="talk" data-v="${n}"><div class="date" style="background:var(--blue);color:var(--blueI)"><b style="font-size:16px">${n}</b><span>n°</span></div><div class="main"><div class="t">${esc(OUT[n].title)}</div><div class="s">Dernier : ${M.tLast[n] ? esc(fMY(M.tLast[n])) : 'aucun depuis 2023'} · ${esc(map[n].map(x => x.name).join(', '))}</div></div>${OUT[n].rev ? pill('contact', 'Révisé') : ''}</div>`).join('')}</div>${T.length > st.tl ? '<span class="more" data-act="locmore">Afficher plus</span>' : ''}`;
+  return h;
+}
+
+/* ================== FEUILLES (détails) ================== */
+let sheetCtx = null;
+const SHEET_STACK = []; let SHEET_MODE = '';
+function openSheet(title, html, ctx) {
+  const sh = $('#sheet'), isOpen = sh.classList.contains('on');
+  if (!isOpen || SHEET_MODE === 'reset') SHEET_STACK.length = 0;
+  else if (SHEET_MODE !== 'replace' && sh.firstChild) {
+    const frag = document.createDocumentFragment(); while (sh.firstChild) frag.appendChild(sh.firstChild);
+    SHEET_STACK.push({ frag, ctx: sheetCtx, top: sh.scrollTop });
+    if (SHEET_STACK.length > 15) SHEET_STACK.shift();
+  }
+  SHEET_MODE = '';
+  sheetCtx = ctx || null;
+  sh.innerHTML = `<div class="grab"><div class="bar"></div>${SHEET_STACK.length ? '<button class="iconbtn" data-act="back" aria-label="Retour" style="font-size:20px">‹</button>' : ''}<h2>${esc(title)}</h2><button class="iconbtn" data-act="close" aria-label="Fermer">✕</button></div>${html}`;
+  sh.scrollTop = 0;
+  $('#veil').classList.add('on'); sh.classList.add('on');
+}
+function backSheet() {
+  const prev = SHEET_STACK.pop(); if (!prev) return closeSheet();
+  const sh = $('#sheet'); sh.innerHTML = ''; sh.appendChild(prev.frag); sheetCtx = prev.ctx; sh.scrollTop = prev.top || 0;
+  if (sheetCtx && sheetCtx.kind === 'compose') updWa();
+}
+function closeSheet() { $('#veil').classList.remove('on'); $('#sheet').classList.remove('on'); sheetCtx = null; SHEET_STACK.length = 0; }
+const ICON = {
+  tel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>'
+};
+function contactBar(s) {
+  const t = telHref(s.phone), w = waHref(s.phone);
+  const off = s.ext ? 'style="opacity:.35;pointer-events:none"' : '';
+  return `<div class="contact"><a class="${t ? '' : 'off'}" href="${t}">${ICON.tel}Appeler</a><button ${off} data-act="msg" data-v="${s.id}">${ICON.mail}${s.active && ACTIVE.includes(s.active.status) ? 'Message' : 'Faire une proposition'}</button></div>
+  <div class="card"><div class="kv"><span>Téléphone</span><span>${s.phone ? `<a href="${t}">${esc(s.phone)}</a> <button class="btn sm ghost" data-act="cp" data-v="${esc(s.phone)}">Copier</button>` : '—'}</span></div><div class="kv"><span>Mail</span><span>${s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a> <button class="btn sm ghost" data-act="cp" data-v="${esc(s.email)}">Copier</button>` : '—'}</span></div><div class="kv"><span>Assemblée</span><span>${esc(s.congName)}</span></div>${s.rem ? `<div class="kv"><span>Remarque</span><span>${esc(s.rem)}</span></div>` : ''}${s.notes ? `<div class="kv"><span>Mes notes</span><span>${esc(s.notes)}</span></div>` : ''}</div>`;
+}
+function openSpk(id) {
+  const s = M.sp[id]; if (!s) return;
+  const minT = +M.C.minTalk || 12;
+  let h = contactBar(s);
+  const fut = M.slotList.filter(x => x.d >= TODAY && x.sid === id && !x.free);
+  if (fut.length) h += `<h3>Programmés</h3><div class="list">${fut.map(slotRow).join('')}</div>`;
+  if (s.accords?.length) h += `<h3>En discussion</h3><div class="list">${s.accords.map(x => `<div class="row" data-act="inv" data-v="${x.id}">${x.date ? dateBox(x.date) : ''}<div class="main"><div class="t" style="font-weight:500">${esc(talkLabel(x.n))}</div></div>${invPill(x)}</div>`).join('')}</div>`;
+ if (s.local) { const so = (s.outs || []).filter(o => o.date >= addDays(TODAY, -7)); h += `<h3 style="display:flex;justify-content:space-between;align-items:center"><span>Sorties extérieures</span><button class="btn sm sec" data-act="outnew">+ Sortie</button></h3>` + (so.length ? `<div class="list">${so.map(outRow).join('')}</div>` : ''); }
+  if (s.pending) h += `<div class="btns"><button class="btn sec" data-act="inv" data-v="${s.pending.id}">Proposition en cours – ${esc(STATUS[s.pending.status].s)}${s.pending.propD?.length ? ' · ' + s.pending.propD.length + ' date(s)' : ''}</button></div>`;
+  h += `<h3>Plans</h3><p class="small muted" style="margin:-4px 2px 6px">Vert : disponible · gris : récent ou programmé · barré : retiré</p><div class="card">${s.talks.length ? s.talks.map(n => { const o = OUT[n]; const last = M.tLast[n]; const cls = o?.ban ? 'ban' : M.tNext[n] ? 'recent' : last && monthsSince(last) < minT ? 'recent' : 'old'; return `<div class="sel" data-act="talk" data-v="${n}" style="padding:7px 0"><span class="tag ${cls}" style="min-width:34px;text-align:center">${n}</span><div class="main"><div style="font-size:14px">${esc(o?.title || '?')}</div><div class="small muted">${s.done?.includes(n) ? 'Déjà présenté à Bussy (hors RP10) · ' : ''}${o?.ban ? esc(o.banWhy) : (o?.rev ? 'Révisé avr. 2026 · ' : '') + (M.tNext[n] ? 'Programmé : ' + fMed(M.tNext[n]) : 'Dernier : ' + (last ? fMY(last) : 'aucun depuis 2023'))}${o?.apv ? ' · ★ À pourvoir' : ''}</div></div></div>`; }).join('') : '<div class="muted small">Aucun plan</div>'}</div>`;
+  h += `<h3>Passages à Bussy</h3><div class="list">${s.visits.length ? s.visits.map(v => `<div class="row" style="cursor:default">${dateBox(v.d)}<div class="main"><div class="t" style="font-weight:500">${esc(talkLabel(v.n))}</div></div></div>`).join('') : '<div class="empty">Aucun depuis 2023</div>'}</div>`;
+  const invs = M.invs.filter(i => i.sid === id && (!ACTIVE.includes(i.status) || (RESERVED.includes(i.status) && i.date && i.date < TODAY)));
+  if (invs.length) h += `<h3>Invitations archivées</h3><div class="list">${invs.map(i => `<div class="row" data-act="inv" data-v="${i.id}"><div class="main"><div class="t">${esc(i.date ? fMed(i.date) : 'Sans date')}</div><div class="s">${esc(talkLabel(i.n))}</div></div>${invPill(i)}</div>`).join('')}</div>`;
+  if (s.ext) h += `<div class="note">Hors circonscription – non proposé</div>`;
+  else h += `<div class="btns">${s.local ? `<button class="btn ghost" data-act="plan" data-v="${id}">Confirmer directement</button>` : `<button class="btn ghost" data-act="plan" data-v="${id}">Confirmer directement</button>`}<button class="btn ghost" data-act="editspk" data-v="${id}">Modifier</button></div>`;
+  openSheet(s.name, h, { kind: 'spk', id });
+}
+function openTalk(n) {
+  const o = OUT[n]; if (!o) return;
+  let h = `<div class="card"><div style="font-weight:600;font-size:16px">${esc(o.title)}</div>${o.ban ? `<div class="note" style="background:var(--red);color:var(--redI)">⛔ ${esc(o.banWhy)}</div>` : ''}${o.rev ? `<div class="note">${esc(COMMS.rev.label)}</div>` : ''}<div class="btns" style="margin-bottom:0">${o.ban ? pill('ban', 'Ne plus utiliser') : ''}${o.apv ? pill('apv', '★ À pourvoir' + (o.apvLast ? ' · ' + o.apvLast : '')) : ''}</div>
+  <div class="kv"><span>Dernière présentation</span><span>${M.tLast[n] ? esc(fMed(M.tLast[n])) : '—'}</span></div>${M.tNext[n] ? `<div class="kv"><span>Programmé</span><span>${esc(fMed(M.tNext[n]))}</span></div>` : ''}<div class="kv"><span>Présentations depuis 2023</span><span>${M.tCount[n] || 0}</span></div><div class="kv"><span>Version du plan</span><span>${esc(o.upd || '—')}</span></div></div>`;
+  if (!o.ban) {
+    const C = talkCandidates(n);
+    h += `<h3>Orateurs (RP10)</h3>`;
+    h += C.length ? `<div class="list">${C.map(c => `<div class="row" data-act="spk" data-v="${c.s.id}" style="${c.busy || c.recent ? 'opacity:.55' : ''}"><div class="main"><div class="t">${esc(c.s.name)}</div><div class="s">${esc(c.s.congName)} · ${c.busy ? (c.s.next ? 'Programmé : ' + fMed(c.s.next.d) : 'Invitation en cours') : 'Dernier : ' + (c.s.last ? esc(fMY(c.s.last)) : '—')}</div></div>${c.s.local ? '<span class="tag old">Local</span>' : ''}${!c.busy ? `<button class="btn sm sec" data-act="${c.s.local ? 'plan' : 'invite'}" data-v="${c.s.id}" data-n="${n}">${c.s.local ? 'Planifier' : 'Inviter'}</button>` : ''}</div>`).join('')}</div>` : `<div class="card empty">Aucun orateur</div>`;
+  }
+  const hs = (M.tHist[n] || []).slice().sort((a, b) => a.d < b.d ? 1 : -1);
+  h += `<h3>Historique</h3><div class="list">${hs.length ? hs.map(r => `<div class="row" ${r.sid ? `data-act="spk" data-v="${r.sid}"` : 'style="cursor:default"'}>${dateBox(r.d)}<div class="main"><div class="t" style="font-weight:500">${esc(r.sid ? spName(r.sid) : (r.s || 'Orateur non renseigné'))}</div><div class="s">${esc(r.sid ? M.sp[r.sid]?.congName || '' : U(r.c) || (r.src ? 'Source : S-99' : ''))}${r.inv ? ' · Invitation en cours' : ''}</div></div></div>`).join('') : '<div class="empty">Aucune présentation</div>'}</div>`;
+  openSheet('Discours n° ' + n, h);
+}
+function openSlot(d) {
+  const sl = M.slots[d]; if (!sl) return;
+  if (sl.inv) return openInv(sl.inv.id);
+  let h = `<div class="card"><div style="font-weight:600">${esc(fLong(d))}</div>`;
+  if (sl.st === 'event') { h += `<div class="kv"><span>Programme</span><span>${esc(sl.row.s || sl.row.c)}</span></div><div class="kv"><span>Orateur</span><span>Aucun</span></div></div>`; if (M.C.events[d]) h += `<div class="btns"><button class="btn danger" data-act="evdel" data-v="${d}">Retirer – besoin d’un orateur</button></div>`; }
+  else if (sl.st === 'prog' || sl.st === 'fait') {
+    const s = M.sp[sl.sid];
+    h += `<div class="kv"><span>Orateur</span><span>${esc(spName(sl.sid, sl.row.s))}</span></div><div class="kv"><span>Assemblée</span><span>${esc(s?.congName || U(sl.row.c))}</span></div><div class="kv"><span>Discours</span><span>${esc(talkLabel(sl.n))}</span></div><div class="kv"><span>Source</span><span>Export planning</span></div></div>`;
+    if (s) h += contactBar(s);
+    if (sl.st === 'prog' && s) h += `<div class="btns"><button class="btn" data-act="track" data-v="${d}">Activer le suivi</button></div>`;
+  } else {
+    h += `<div class="kv"><span>Statut</span><span>${pill('libre')} ${esc(HINT[hintFor(d)])}</span></div></div>`;
+    const pr = M.props[d] || [];
+    if (pr.length) h += `<h3>Proposé à</h3><div class="list">${pr.map(i => `<div class="row" data-act="inv" data-v="${i.id}"><div class="main"><div class="t">${esc(spName(i.sid))}</div><div class="s">${esc(M.sp[i.sid]?.congName || '')}</div></div>${invPill(i)}</div>`).join('')}</div>`;
+    h += `<div class="btns"><button class="btn" data-act="tab-sug">Suggestions</button><button class="btn sec" data-act="assign" data-v="${d}">Attribuer</button></div>`;
+    h += `<h3>Pas d’orateur</h3><div class="btns">${['Assemblée de circonscription', 'Assemblée régionale', 'Semaine spéciale'].map(l => `<button class="btn ghost" data-act="evset" data-v="${d}" data-k="${esc(l)}">${esc(l)}</button>`).join('')}</div>`;
+  }
+  openSheet('Week-end du ' + new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(toDate(d)), h);
+}
+function dateOptions(sel, sid, propD) {
+  const opts = M.slotList.filter(s => s.d >= addDays(TODAY, -60) && s.d <= addDays(TODAY, 400) && (s.free || s.d === sel || (s.inv && s.inv.sid === sid) || (s.sid && s.sid === sid)));
+  if (sel && !opts.some(o => o.d === sel)) opts.push({ d: sel });
+  opts.sort((a, b) => a.d < b.d ? -1 : 1);
+  const P = (propD || []).filter(d => d >= TODAY);
+  return `<option value="">— pas encore fixée —</option>` + (P.length ? `<optgroup label="Dates proposées">${P.map(d => `<option value="${d}" ${d === sel ? 'selected' : ''}>${esc(fMed(d))}${M.slots[d] && !M.slots[d].free && M.slots[d].inv?.sid !== sid ? ' (déjà pris)' : ''}</option>`).join('')}</optgroup><optgroup label="Autres week-ends">` : '') + opts.filter(o => !P.includes(o.d)).map(o => `<option value="${o.d}" ${o.d === sel ? 'selected' : ''}>${esc(fMed(o.d))}${o.free ? '' : o.d === sel ? '' : ' (déjà pris)'}</option>`).join('') + (P.length ? '</optgroup>' : '');
+}
+function talkOptions(sel, s, propN) {
+  const P = (propN || []).filter(n => OUT[n]);
+  const mine = s ? s.talks.filter(n => OUT[n] && !P.includes(n)) : [];
+  const others = DATA.outlines.filter(o => !mine.includes(o.n) && !P.includes(o.n));
+  return `<option value="0">— à préciser —</option>${P.length ? `<optgroup label="Discours proposés">${P.map(n => `<option value="${n}" ${n === sel ? 'selected' : ''} ${OUT[n].ban ? 'disabled' : ''}>${esc(talkLabel(n))}</option>`).join('')}</optgroup>` : ''}${mine.length ? `<optgroup label="Ses discours">${mine.map(n => `<option value="${n}" ${n === sel ? 'selected' : ''} ${OUT[n].ban ? 'disabled' : ''}>${esc(talkLabel(n))}${M.tLast[n] ? ' · ' + fMY(M.tLast[n]) : ''}</option>`).join('')}</optgroup>` : ''}<optgroup label="Tous les discours">${others.map(o => `<option value="${o.n}" ${o.n === sel ? 'selected' : ''} ${o.ban ? 'disabled' : ''}>${esc(talkLabel(o.n))}</option>`).join('')}</optgroup>`;
+}
+function openInv(id) {
+  const i = S.inv[id]; if (!i) return;
+  const s = M.sp[i.sid] || { id: i.sid, name: i.name || '?', talks: [], congName: '' };
+  const rsv = RESERVED.includes(i.status), act = ACTIVE.includes(i.status);
+  const isProp = act && !rsv && !i.acc;
+  let h = contactBar(s);
+  // résumé
+  h += `<div class="card"><div class="kv"><span>Statut</span><span>${invPill(i)}</span></div>
+    <div class="kv"><span>Date</span><span>${i.date ? esc(fMed(i.date)) : '—'}</span></div>
+    <div class="kv"><span>Discours</span><span>${i.n ? esc(talkLabel(i.n)) : '—'}</span></div>
+    ${!rsv && act ? '<div class="kv"><span>Planning</span><span class="muted">Non réservé tant que non confirmé</span></span></div>' : ''}</div>`;
+  if (i.n && OUT[i.n]?.ban) h += `<div class="note" style="background:var(--red);color:var(--redI)">⛔ Discours n° ${i.n} : ${esc(OUT[i.n].banWhy)}</div>`;
+  if (i.n && OUT[i.n]?.rev) h += `<div class="note">${esc(COMMS.rev.label)}</div>`;
+  // action principale
+  const acts = [];
+  if (['contact', 'discussion'].includes(i.status) && i.date && i.n) acts.push(`<button class="btn" data-act="mail" data-k="confirmation" data-v="${id}">Envoyer la confirmation</button>`);
+  if (i.status === 'confirme' && i.date && i.date >= TODAY) acts.push(`<button class="btn" data-act="mail" data-k="rappel" data-v="${id}">Envoyer le rappel J-7</button>`);
+  if (['confirme', 'rappel'].includes(i.status) && i.date && i.date <= TODAY) acts.push(`<button class="btn" data-act="setst" data-k="venu" data-v="${id}">Présence : venu</button>`);
+  if (acts.length) h += `<div class="btns">${acts.join('')}</div>`;
+  if (rsv) h += `<div class="sel" data-act="togsaisi" data-v="${id}" style="padding:10px;margin:8px 0;border-radius:12px;background:${i.saisi ? 'var(--green)' : 'var(--amber)'}"><span class="chk ${i.saisi ? 'on' : ''}" style="background:${i.saisi ? '' : '#fff'}">${i.saisi ? '✓' : ''}</span><div class="main"><div style="font-weight:600">Saisie planning</div><div class="small muted">${i.saisi ? 'Effectuée' : 'À faire'}</div></div></div>`;
+  // proposition : confirmer une date / accords
+  if (isProp && (i.propD || []).filter(d => d > TODAY).length) h += `<h3>Confirmer une date proposée</h3><div class="btns">${i.propD.filter(d => d > TODAY).map(d => `<button class="btn sec" data-act="confd" data-v="${id}" data-d="${d}">${esc(fMed(d).replace(/ \d{4}$/, ''))}</button>`).join('')}</div>`;
+  const kids = M.invs.filter(x => x.from === id && x.id !== id && ACTIVE.includes(x.status));
+  if (kids.length) h += `<h3>Accords</h3><div class="list">${kids.sort((a, b) => a.date < b.date ? -1 : 1).map(x => `<div class="row" data-act="inv" data-v="${x.id}">${dateBox(x.date)}<div class="main"><div class="t" style="font-weight:500">${esc(talkLabel(x.n))}</div></div>${invPill(x)}</div>`).join('')}</div>`;
+  if (isProp && i.propN?.length) h += `<div class="card small"><b>Discours proposés</b><br>${i.propN.map(n => esc(talkLabel(n))).join('<br>')}</div>`;
+  // modification (repliée)
+  h += `<details class="card" ${i.notes ? '' : ''}><summary style="font-weight:600;cursor:pointer">${isProp ? 'Noter un accord / modifier' : 'Modifier'}</summary>
+    ${isProp ? '<p class="small muted" style="margin:6px 0 0">Accord sur une date : choisis date + discours puis Enregistrer. La proposition reste ouverte pour les autres dates.</p>' : ''}
+    <div class="field"><label>Date retenue</label><select id="f-date">${dateOptions(i.date, i.sid, i.propD)}<option value="_autre">Autre date…</option></select><input type="date" id="f-date2" style="margin-top:6px;display:none" value="${esc(i.date || '')}"></div>
+    <div class="field"><label>Discours retenu</label><select id="f-n">${talkOptions(i.n, s, i.propN)}</select></div>
+    <div class="field"><label>Canal</label><div class="steps">${Object.entries(CH).map(([k, l]) => `<button class="${i.ch === k ? 'on' : ''}" data-act="invch" data-k="${k}" data-v="${id}">${l}</button>`).join('')}</div></div>
+    <div class="field"><label>Statut</label><select id="f-st">${Object.keys(STATUS).map(k => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${STATUS[k].l}</option>`).join('')}</select></div>
+    <div class="field"><label>Notes</label><textarea id="f-notes" placeholder="Disponibilités, cantique, frais…">${esc(i.notes || '')}</textarea></div>
+    <button class="btn block" data-act="saveinv" data-v="${id}">Enregistrer</button></details>`;
+  if (i.log?.length) h += `<details class="card small"><summary style="font-weight:600;cursor:pointer">Journal (${i.log.length})</summary>${i.log.slice().reverse().map(l => `<div class="kv"><span>${esc(new Date(l.at).toLocaleDateString('fr-FR'))}</span><span>${esc((STATUS[OLD_ST[l.st] || l.st]?.l || l.st) + (l.ch && CH[l.ch] ? ' · ' + CH[l.ch] : ''))}</span></div>`).join('')}</details>`;
+  h += `<div class="btns">${act ? `<button class="btn ghost" data-act="abandon" data-v="${id}">Abandonner</button>` : ''}<button class="btn danger" data-act="askdel" data-v="${id}">Supprimer</button></div><div id="delzone"></div>`;
+  openSheet(s.name, h, { kind: 'inv', id });
+}
+function readInvForm(i) {
+  const d1 = $('#f-date')?.value, d2 = $('#f-date2')?.value;
+  const date = d1 === '_autre' ? (d2 || i.date) : (d1 !== undefined ? d1 : i.date);
+  return { ...i, date: date || '', n: +($('#f-n')?.value || i.n || 0), notes: $('#f-notes')?.value ?? i.notes };
+}
+function setStatus(i, st, ch) { i.status = st; if (ch) i.ch = ch; i.log = [...(i.log || []), ch ? { st, ch, at: new Date().toISOString() } : { st, at: new Date().toISOString() }]; }
+const invPill = i => pill(i.status, (STATUS[i.status]?.s || i.status) + (i.ch && CH[i.ch] ? ' · ' + CH[i.ch] : ''));
+
+/* ---- préparation d'une invitation (1er contact) ---- */
+function openInvite(sid, presetN, presetD) {
+  const s = M.sp[sid]; if (!s) return;
+  if (!s.email) toast('Adresse mail manquante');
+  const minT = +M.C.minTalk || 12;
+  const own = s.pending; const ownN = own?.n || 0, ownD = own?.date || '';
+  const talks = s.talks.filter(n => OUT[n] && !OUT[n].ban).map(n => ({ n, last: M.tLast[n] || '', next: n === ownN ? '' : M.tNext[n] })).sort((a, b) => (a.next ? 1 : 0) - (b.next ? 1 : 0) || ((a.last || '0') < (b.last || '0') ? -1 : 1));
+  if (ownN && !talks.some(t => t.n === ownN) && OUT[ownN]) talks.unshift({ n: ownN, last: M.tLast[ownN] || '', next: '' });
+  const sugg = talks.filter(t => !t.next && !(t.last && monthsSince(t.last) < minT)).map(t => t.n);
+  const pre = new Set([...(own?.propN || []), presetN, ownN].filter(Boolean));
+  for (const n of sugg) { if (pre.size >= 3) break; pre.add(n); }
+  let free = freeSlots(addDays(TODAY, 6), 12);
+  [ownD, presetD, ...(own?.propD || [])].filter(d => d && d > TODAY && !free.some(f => f.d === d)).forEach(d => free.push({ d }));
+  free.sort((a, b) => a.d < b.d ? -1 : 1);
+  const preD = new Set([presetD, ownD, ...(own?.propD || [])].filter(d => d && d > TODAY));
+  for (const f of free) { if (preD.size >= 3) break; if (f.d >= addDays(TODAY, 13)) preD.add(f.d); }
+  let h = `<h3>Thèmes proposés</h3><div class="list">${talks.length ? talks.map(t => `<div class="sel" data-act="tick" data-g="n" data-v="${t.n}"><span class="chk ${pre.has(t.n) ? 'on' : ''}">${pre.has(t.n) ? '✓' : ''}</span><div class="main"><div style="font-size:14px">${esc(talkLabel(t.n))}</div><div class="small muted">${OUT[t.n].rev ? 'Révisé avr. 2026 · ' : ''}${t.next ? 'Programmé : ' + fMed(t.next) : 'Dernier : ' + (t.last ? fMY(t.last) : 'aucun depuis 2023')}</div></div></div>`).join('') : '<div class="empty">Aucun plan</div>'}</div>`;
+  let nouv = [];
+  if (s.local) {
+    const held = new Set(); M.spList.filter(x => x.local && !x.ext).forEach(x => x.talks.forEach(n => held.add(n)));
+    nouv = DATA.outlines.filter(o => !o.ban && !held.has(o.n) && !M.tNext[o.n]).map(o => ({ n: o.n, last: M.tLast[o.n] || '' }))
+      .sort((a, b) => (a.last || '0') < (b.last || '0') ? -1 : (a.last || '0') > (b.last || '0') ? 1 : a.n - b.n);
+    h += `<h3>Nouveaux discours – non tenus à Bussy</h3><div class="list" id="nouv">${nouv.map((t, k) => `<div class="sel" data-act="tick" data-g="nn" data-v="${t.n}" style="${k >= 5 ? 'display:none' : ''}"><span class="chk"></span><div class="main"><div style="font-size:14px">${esc(talkLabel(t.n))}</div><div class="small muted">${OUT[t.n].rev ? 'Révisé avr. 2026 · ' : ''}Dernier : ${t.last ? fMY(t.last) : 'aucun depuis 2023'}${OUT[t.n].apv ? ' · ★ À pourvoir' : ''}</div></div></div>`).join('')}</div>${nouv.length > 5 ? '<span class="more" data-act="nouvmore">Afficher plus</span>' : ''}`;
+  }
+  h += `<h3>Dates proposées</h3><div class="list">${free.map(f => `<div class="sel" data-act="tick" data-g="d" data-v="${f.d}"><span class="chk ${preD.has(f.d) ? 'on' : ''}">${preD.has(f.d) ? '✓' : ''}</span><div class="main">${esc(fLong(f.d))}${outOn(sid, f.d) ? `<div class="small" style="color:var(--redI)">Sortie : ${esc(outCong(outOn(sid, f.d)))}</div>` : ''}${(M.props[f.d] || []).filter(i => i.sid !== sid).length ? `<div class="small" style="color:var(--blueI)">Déjà proposé à ${(M.props[f.d] || []).filter(i => i.sid !== sid).length} autre(s)</div>` : ''}</div></div>`).join('') || '<div class="empty">Aucun week-end libre</div>'}</div>`;
+  h += `<div class="sel card" data-act="tick" data-g="from" data-v="1" style="margin-top:8px"><span class="chk"></span><div class="main"><div style="font-size:14px">Option « à partir du » (dernière date)</div></div></div>`;
+  h += `<div class="btns"><button class="btn block" data-act="compose1" data-v="${sid}">Rédiger le message</button></div>`;
+  openSheet('Inviter ' + s.name, h, { kind: 'invite', sid, n: [...pre], nn: [], d: [...preD], from: false });
+}
+function fmtDates(ds, from) {
+  const L = ds.slice().sort().map(d => 'le ' + fShort(d));
+  if (!L.length) return '…';
+  if (from && L.length) { const lastD = L.pop().replace(/^le /, ''); return (L.length ? L.join(', ') + ', ' : '') + 'ou bien à partir du ' + lastD; }
+  return L.length === 1 ? L[0] : L.slice(0, -1).join(', ') + ' ou ' + L[L.length - 1];
+}
+function insertBeforeSig(body, txt) {
+  const sig = M.C.signature.split('\n')[0];
+  const k = sig ? body.lastIndexOf(sig) : -1;
+  return k > 0 ? body.slice(0, k) + txt + '\n\n' + body.slice(k) : body + '\n\n' + txt;
+}
+function fill(tpl, vars) { return tpl.replace(/\{(\w+)\}/g, (m, k) => vars[k] !== undefined ? vars[k] : m); }
+function mailVars(s, o) {
+  const C = M.C;
+  return {
+    prenom: firstName(s.name), nom: s.name, ...reunionVars(o), adresse: C.adresse, adresse_ligne: C.adresseLigne, signature: C.signature,
+    themes: (o.ns || []).map(n => `${n} - ${OUT[n]?.title || ''}`).join('\n') || '…',
+    nouveaux: (o.nn || []).length ? ((o.ns || []).length ? '\n\nSinon, je te propose aussi un nouveau discours parmi ceux qui ne sont pas encore présentés par les frères de l’assemblée et qui n’ont pas été donnés depuis un moment :\n' : 'Je te propose un nouveau discours parmi ceux qui ne sont pas encore présentés par les frères de l’assemblée et qui n’ont pas été donnés depuis un moment :\n') + o.nn.map(n => `${n} - ${OUT[n]?.title || ''}`).join('\n') : '',
+    dates: fmtDates(o.ds || [], o.from),
+    date_longue: o.date ? fLong(o.date) : '…', date_courte: o.date ? fShort(o.date) : '…',
+    num: o.n || '…', theme: o.n ? OUT[o.n]?.title || '' : '…',
+    _ns: [...(o.ns && o.ns.length ? o.ns : (o.n ? [o.n] : [])), ...(o.nn || [])]
+  };
+}
+function reunionVars(o) {
+  const C = M.C;
+  if (o.date) return meet(o.date);
+  const ds = (o.ds || []).slice().sort();
+  const set = [...new Set(ds.map(d => meet(d).reunion))];
+  if (set.length > 1) { const sw = toDate(C.switchDate); sw.setDate(sw.getDate() - 1); const fdm = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); return { reunion: `${C.reunion1} jusqu’au ${fdm.format(sw)}, puis le ${C.reunion2} à partir du ${fdm.format(toDate(M.slotList.find(x => x.d >= C.switchDate)?.d || C.switchDate)).replace(/^1 /, '1er ')}`, heure: '' }; }
+  return meet(ds[0] || TODAY);
+}
+function openComposer(kind, s, vars, after) {
+  const t = M.C.tpl[s.local && M.C.tpl[kind + 'L'] ? kind + 'L' : kind];
+  const subject = fill(t.subject, vars); let body = fill(t.body, vars);
+  if (vars.nouveaux && !t.body.includes('{nouveaux}')) body = insertBeforeSig(body, vars.nouveaux.trim());
+  if (vars.nouveaux && vars.themes === '…') body = body.replace(/Je te propose l’un de tes discours suivants :\n…/, '').replace(/\n{3,}/g, '\n\n');
+  const nThemes = vars.themes === '…' ? 0 : vars.themes.split('\n').length;
+  if (nThemes === 1) body = body.replace('de choisir parmi les thèmes suivants', 'le thème suivant').replace('les thèmes suivants', 'le thème suivant').replace('l’un de tes discours suivants', 'le discours suivant');
+  const revN = (vars._ns || []).filter(n => OUT[n]?.rev);
+  const revTxt = revN.length ? (revN.length === 1 && kind !== 'contact' ? COMMS.rev.text : `Petit rappel : ${revN.length > 1 ? 'les plans des discours n° ' + revN.join(', ') + ' ont été révisés' : 'le plan du discours n° ' + revN[0] + ' a été révisé'} en avril 2026 (compréhension affinée de 1 Thessaloniciens 5:3 et de Révélation 17:16, 17). Merci de t’assurer d’utiliser la version la plus récente du plan et des images qui l’accompagnent.`) : '';
+  if (revTxt) body = insertBeforeSig(body, revTxt);
+  const cg = CONG[s.cong]; const ccMail = cg?.cd?.email && cg.cd.email !== s.email && cg.id !== 'Bussy' ? cg.cd.email : '';
+  const ccOn = !!(ccMail && /copie/i.test(cg.instr || ''));
+  let h = `<div class="card"><div class="kv"><span>Mail</span><span>${s.email ? esc(s.email) : '<span class="muted">—</span>'}</span></div><div class="kv"><span>Mobile</span><span>${s.phone ? esc(s.phone) : '<span class="muted">—</span>'}</span></div>`;
+  if (ccMail && ccOn) h += `<div class="kv"><span>Copie</span><span>${esc(cg.cd.name || '')} (coordinateur)</span></div>`;
+  if (revTxt) h += `<div class="sel" data-act="tick" data-g="rev" data-v="1" style="padding:8px 0;border:0;border-top:1px solid var(--line)"><span class="chk on">✓</span><div class="main small">Mention : ${esc(COMMS.rev.label)}</div></div>`;
+  h += `</div><div class="field"><label>Objet</label><input id="m-sub" value="${esc(subject)}"></div><div class="field"><label>Message</label><textarea id="m-body" style="min-height:300px">${esc(body)}</textarea></div>
+  <div class="btns"><a class="btn" id="m-wa" data-act="waopen" href="#" target="_blank" rel="noopener">${ICON.wa.replace('<svg', '<svg width="18" height="18"')}WhatsApp</a><a class="btn" id="m-mail" data-act="mailopen" href="#">Mail</a><a class="btn" id="m-sms" data-act="smsopen" href="#">SMS</a></div>
+  <div class="btns"><button class="btn sec" data-act="mcopy">Copier le texte</button><button class="btn sec" data-act="mcopysub">Copier l’objet</button></div>
+  <div class="btns">${s.email ? `<button class="btn sec" data-act="cp" data-ch="mail" data-v="${esc(ccMail && ccOn ? s.email + ', ' + ccMail : s.email)}">${ccMail && ccOn ? 'Copier les adresses' : 'Copier l’adresse mail'}</button>` : ''}${s.phone ? `<button class="btn sec" data-act="cp" data-ch="sms" data-v="${esc(s.phone)}">Copier le numéro</button>` : ''}</div>
+  ${after ? `<div class="field"><label>Envoyé par</label><div class="steps" id="m-chs">${Object.entries(CH).filter(([k]) => k !== 'oral').map(([k, l]) => `<button data-act="setch" data-k="${k}">${l}</button>`).join('')}</div></div><div class="btns"><button class="btn block" style="background:var(--greenI)" data-act="msent">Message envoyé – enregistrer</button></div>` : ''}`;
+  openSheet(t.label, h, { kind: 'compose', chSel: '', mk: kind, sid: s.id, to: s.email || '', phone: s.phone || '', cc: ccMail, ccOn, after, revTxt });
+  updWa();
+  const lastCh = M.sp[s.id]?.active?.ch; if (lastCh) selCh(lastCh);
+}
+function selCh(k) { const c = sheetCtx; if (!c || c.kind !== 'compose') return; c.chSel = k; document.querySelectorAll('#m-chs button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
+function updWa() {
+  const c = sheetCtx; if (!c || c.kind !== 'compose') return;
+  const wa = $('#m-wa'); if (!wa) return;
+  const w = waHref(c.phone); wa.href = w ? w + '?text=' + encodeURIComponent($('#m-body').value) : '#'; wa.style.display = w ? '' : 'none';
+  const ml = $('#m-mail'), sm = $('#m-sms'), body = $('#m-body').value, sub = ($('#m-sub') || {}).value || '';
+  if (ml) { ml.style.display = c.to ? '' : 'none'; ml.href = c.to ? 'mailto:' + encodeURIComponent(c.to).replace(/%40/g, '@') + '?' + (c.cc && c.ccOn ? 'cc=' + encodeURIComponent(c.cc) + '&' : '') + 'subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body) : '#'; }
+  if (sm) { const d = String(c.phone || '').replace(/[^\d+]/g, ''); sm.style.display = d ? '' : 'none'; sm.href = d ? 'sms:' + d + (/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(body) : '#'; }
+}
+// Confirme une date : si la proposition contient d'autres dates, crée un discours confirmé séparé
+// et garde la proposition ouverte (sans cette date ni ce thème) ; sinon convertit la proposition.
+function confirmFrom(base, date, n, ch, notes) {
+  const others = (base && !RESERVED.includes(base.status)) ? (base.propD || []).filter(d => d !== date && d > TODAY) : [];
+  if (base && !RESERVED.includes(base.status) && others.length) {
+    const rest = { ...base, propD: others, propN: (base.propN || []).filter(x => x !== n) };
+    if (rest.date === date) rest.date = ''; if (rest.n === n) rest.n = 0;
+    if (rest.status === 'discussion' && !(rest.date && rest.n)) rest.status = 'contact';
+    const conf = { id: uid(), sid: base.sid, date, n, saisi: false, notes: notes || '', log: [], from: base.id };
+    setStatus(conf, 'confirme', ch || base.ch);
+    return { conf, rest };
+  }
+  const conf = { ...(base || { id: uid(), saisi: false, log: [] }), date, n, notes: notes ?? base?.notes ?? '' };
+  setStatus(conf, 'confirme', ch);
+  return { conf, rest: null };
+}
+function mailFromInv(kind, id) {
+  const i = clean(S.inv[id]); const s = M.sp[i.sid]; if (!s) return;
+  if (kind !== 'contact' && !(i.date && i.n)) { toast('Date et discours retenus à choisir d’abord'); return; }
+  const v = mailVars(s, kind === 'contact' ? { ns: i.propN?.length ? i.propN : (i.n ? [i.n] : []), ds: i.propD?.length ? i.propD : (i.date ? [i.date] : []) } : { ns: i.n ? [i.n] : [], date: i.date, n: i.n });
+  openComposer(kind, s, v, async (ch) => {
+    const st = MAILKIND_STATUS[kind]; const order = ['contact', 'discussion', 'confirme', 'rappel', 'venu'];
+    if (st === 'confirme' && !RESERVED.includes(i.status)) {
+      const { conf, rest } = confirmFrom(i, i.date, i.n, ch);
+      await saveInv(conf); if (rest) await saveInv(rest); await ensureTalk(conf.sid, conf.n);
+      toast(rest ? 'Discours confirmé – proposition gardée pour les autres dates' : 'Discours confirmé'); openInv(conf.id); return;
+    }
+    if (st && (!order.includes(i.status) || order.indexOf(st) > order.indexOf(i.status) || (st === 'contact' && i.status === 'contact'))) setStatus(i, st, ch); else if (ch) { i.ch = ch; i.log = [...(i.log || []), { st: i.status, ch, at: new Date().toISOString() }]; }
+    await saveInv(i); toast('Invitation mise à jour'); openInv(id);
+  });
+}
+
+async function ensureTalk(sid, n) {
+  const sp = M.sp[sid]; if (!sp || !n || sp.talks.includes(n) || sp.ext) return;
+  const o = { ...(S.spk[sid] || {}), talks: [...sp.talks, n].sort((a, b) => a - b) };
+  await saveSpk(sid, o); toast(`N° ${n} ajouté aux plans de ${sp.name}`);
+}
+/* ---- planification directe (orateurs de Bussy) ---- */
+function openPlanDirect(sid, presetN, presetD, invId) {
+  const s = M.sp[sid]; if (!s) return;
+  const pnd = invId ? S.inv[invId] : s.pending;
+  let free = M.slotList.filter(x => x.d > TODAY && x.free).slice(0, 20);
+  if (presetD && !free.some(f => f.d === presetD)) free = [{ d: presetD }, ...free].sort((a, b) => a.d < b.d ? -1 : 1);
+  const minT = +M.C.minTalk || 12;
+  const propN = (pnd?.propN || []).filter(n => OUT[n] && !OUT[n].ban && !M.tNext[n]);
+  const talks = [...propN, ...s.talks.filter(n => OUT[n] && !OUT[n].ban && !M.tNext[n] && !propN.includes(n)).sort((a, b) => ((M.tLast[a] || '0') < (M.tLast[b] || '0') ? -1 : 1))];
+  const pre = presetN || pnd?.n || talks[0] || 0;
+  (pnd?.propD || []).filter(d => d > TODAY && !free.some(f => f.d === d)).forEach(d => free.push({ d })); free.sort((a, b) => a.d < b.d ? -1 : 1);
+  const h = `<div class="card">
+  <div class="field"><label>Week-end</label><select id="pd-date">${free.map(f => `<option value="${f.d}" ${f.d === presetD ? 'selected' : ''}>${esc(fMed(f.d))}${(pnd?.propD || []).includes(f.d) ? ' · proposé' : ' – ' + esc(HINT[hintFor(f.d)])}${outOn(sid, f.d) ? ' · SORTIE ' + esc(outCong(outOn(sid, f.d))) : ''}</option>`).join('')}</select></div>
+  <div class="field"><label>Discours (ses plans, puis tous)</label><select id="pd-n"><option value="0">— à préciser —</option>${talks.map(n => `<option value="${n}" ${n === pre ? 'selected' : ''}>${esc(talkLabel(n))} · ${M.tLast[n] ? fMY(M.tLast[n]) : '—'}${M.tLast[n] && monthsSince(M.tLast[n]) < minT ? ' (récent)' : ''}${OUT[n].rev ? ' · révisé' : ''}${propN.includes(n) ? ' · proposé' : ''}</option>`).join('')}<optgroup label="Autres discours">${DATA.outlines.filter(o => !o.ban && !talks.includes(o.n) && !s.talks.includes(o.n)).map(o => `<option value="${o.n}" ${o.n === pre ? 'selected' : ''}>${esc(talkLabel(o.n))}${M.tNext[o.n] ? ' · programmé' : ''}</option>`).join('')}</optgroup></select></div>
+  <div class="field"><label>Notes</label><textarea id="pd-notes" style="min-height:60px"></textarea></div>
+  <div class="btns" style="margin-bottom:0"><button class="btn" data-act="plandok" data-k="msg">Confirmé + message</button><button class="btn ghost" data-act="plandok">Confirmé seul</button></div></div>
+  <h3>Pas encore confirmé ?</h3><div class="btns"><button class="btn sec block" data-act="propose" data-v="${sid}" data-d="${presetD || ''}">Proposer plusieurs dates et thèmes</button></div>`;
+  openSheet('Confirmer ' + s.name, h, { kind: 'plandirect', sid, invId: pnd?.id || '' });
+}
+
+/* ---- choix du message selon l'état ---- */
+function suggestedKind(i) {
+  if (!i || !ACTIVE.includes(i.status)) return 'contact';
+  if (['contact', 'discussion'].includes(i.status)) return i.date && i.n ? 'confirmation' : 'contact';
+  return 'rappel';
+}
+function openMsgChooser(sid, invId) {
+  const s = M.sp[sid]; if (!s) return;
+  const i = invId ? S.inv[invId] : (s.accords?.find(x => x.date && x.n) || s.pending || s.reserved?.[0] || null);
+  const sug = suggestedKind(i);
+  const ready = !!(i && i.date && i.n);
+  const info = i ? `${STATUS[i.status]?.s || i.status}${i.date ? ' · ' + fMed(i.date) : ''}${i.n ? ' · n° ' + i.n : ''}` : 'Aucune invitation en cours';
+  const opts = Object.entries(M.C.tpl).filter(([k]) => !k.endsWith('L')).map(([k, t]) => {
+    const dis = k !== 'contact' && !ready;
+    return `<div class="sel" data-act="${dis ? 'nomsg' : 'msgk'}" data-k="${k}" style="${dis ? 'opacity:.45' : ''}"><span class="chk ${k === sug ? 'on' : ''}">${k === sug ? '✓' : ''}</span><div class="main"><div style="font-weight:600">${esc(t.label)}${k === sug ? ' <span class="pill p-confirme">Suggéré</span>' : ''}</div><div class="small muted">${k === 'contact' ? 'Thèmes et dates à proposer' : dis ? 'Date et discours à fixer' : esc(fMed(i.date) + ' · n° ' + i.n)}</div></div></div>`;
+  }).join('');
+  openSheet('Message – ' + s.name, `<div class="card small"><div class="kv"><span>Statut</span><span>${esc(info)}</span></div></div><div class="list">${opts}</div>`, { kind: 'chooser', sid, invId: i?.id || '' });
+}
+
+/* ---- réglages ---- */
+function openSettings() {
+  const C = M.C;
+  let h = `<div class="card"><div style="font-weight:600">Jour et heure de la réunion</div>
+  <div class="rowgap"><div class="field" style="flex:2"><label>Avant le changement</label><input id="c-reunion1" value="${esc(C.reunion1)}"></div><div class="field" style="flex:1"><label>Heure</label><input id="c-heure1" value="${esc(C.heure1)}"></div></div>
+  <div class="field"><label>Date du changement</label><input id="c-switchDate" type="date" value="${esc(C.switchDate)}"></div>
+  <div class="field"><label>Week-ends particuliers (une ligne chacun)</label><textarea id="c-special" style="min-height:70px" placeholder="2026-12-12 : Assemblée de circonscription&#10;2027-01-03 > 2027-01-02">${esc(C.special || '')}</textarea><div class="small muted">« date : libellé » = pas d’orateur · « date > nouvelle date » = réunion déplacée</div></div>
+  <div class="rowgap"><div class="field" style="flex:2"><label>À partir de cette date</label><input id="c-reunion2" value="${esc(C.reunion2)}"></div><div class="field" style="flex:1"><label>Heure</label><input id="c-heure2" value="${esc(C.heure2)}"></div></div>
+  <div class="field"><label>Adresse (sur plusieurs lignes)</label><textarea id="c-adresse" style="min-height:60px">${esc(C.adresse)}</textarea></div>
+  <div class="field"><label>Adresse sur une ligne (mail de rappel)</label><input id="c-adresseLigne" value="${esc(C.adresseLigne)}"></div>
+  <div class="field"><label>Signature</label><textarea id="c-signature" style="min-height:110px">${esc(C.signature)}</textarea></div>
+  <div class="field"><label>Nom de l’appli où tu saisis le programme</label><input id="c-appli" value="${esc(C.appli)}"></div>
+  <div class="rowgap"><div class="field" style="flex:1"><label>Écart mini entre 2 venues d’un extérieur (mois)</label><input id="c-minSpk" type="number" min="0" value="${esc(C.minSpk)}"></div><div class="field" style="flex:1"><label>Écart mini pour un orateur de Bussy (mois)</label><input id="c-minLocal" type="number" min="0" value="${esc(C.minLocal)}"></div><div class="field" style="flex:1"><label>Écart mini pour redonner un discours (mois)</label><input id="c-minTalk" type="number" min="0" value="${esc(C.minTalk)}"></div></div></div>
+  <h3>Discours à ne plus utiliser</h3><div class="card small"><p style="margin-top:0">Déjà exclus des suggestions : « Ne pas utiliser » de la S-99 (${DATA.outlines.filter(o => o.ban0).map(o => o.n).join(', ')}), n° 118 (après le 1er mai 2026) et les plans supprimés au 1er septembre 2026 (${Object.keys(COMMS.ban).filter(n => n != 118).join(', ')}).</p><p>Plans révisés en avril 2026 (rappel proposé dans les mails) : ${COMMS.rev.nums.join(', ')}.</p><div class="field"><label>Autres n° à ne plus proposer (séparés par des virgules)</label><input id="c-banUser" inputmode="numeric" value="${esc(C.banUser || '')}"></div></div>
+  <h3>Messages types</h3><p class="small muted" style="margin:-4px 2px 4px">Versions « Bussy » : utilisées automatiquement pour les orateurs locaux (sans jour ni adresse).</p><p class="small muted" style="margin:-4px 2px 6px">Champs automatiques : {prenom} {nom} {themes} {dates} {date_longue} {date_courte} {num} {theme} {reunion} {heure} {adresse} {adresse_ligne} {signature}</p>`;
+  for (const [k, t] of Object.entries(C.tpl)) h += `<div class="card"><div style="font-weight:600">${esc(t.label)}</div><div class="field"><label>Objet</label><input id="t-${k}-subject" value="${esc(t.subject)}"></div><div class="field"><label>Texte</label><textarea id="t-${k}-body" style="min-height:220px">${esc(t.body)}</textarea></div><button class="btn sm ghost" data-act="tplreset" data-v="${k}">Revenir au texte d’origine</button></div>`;
+  h += `<div class="btns"><button class="btn block" data-act="savecfg">Enregistrer les réglages</button></div>
+  <h3>Orateurs RP10</h3><div class="card"><p class="small" style="margin-top:0">Fichier : ${S.rp10 ? esc(S.rp10.file) + ' · importé le ' + esc(fMed(S.rp10.date)) : 'version intégrée'} · ${M.spList.filter(x => !x.ext).length} orateurs · ${CONGS.length} assemblées</p>
+  <label class="btn block" style="position:relative;overflow:hidden">Importer « Orateurs RP10.xlsx »<input type="file" id="rp10file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
+  <p class="small muted" style="margin-bottom:0">Remplace la liste des orateurs et assemblées. Suivis et notes conservés.</p></div>
+  <h3>Mettre à jour l’historique</h3><div class="card"><p class="small" style="margin-top:0">Exporte le « Programme des discours publics » en CSV depuis ${esc(C.appli)}, puis importe-le ici (depuis le PC ou le téléphone). Il remplace l’historique intégré ; tes suivis sont conservés.</p>
+  <input type="file" id="csvfile" accept=".csv,text/csv" class="search">
+  <p class="small muted">Historique actuel : ${S.imp ? 'import du ' + esc(fMed(S.imp.date)) + ' (' + S.imp.rows.length + ' lignes, fichier ' + esc(S.imp.file || '') + ')' : 'export intégré du ' + esc(fMed(DATA.exportDate))}</p>
+  ${S.imp ? '<button class="btn sm ghost" data-act="impreset">Revenir à l’historique intégré</button>' : ''}</div>
+  <h3>Sauvegarde et synchronisation</h3><div class="card"><p class="small" style="margin-top:0">Tes données sont enregistrées <b>uniquement sur cet appareil</b>. La page en ligne ne contient aucune donnée et rien n’est envoyé sur internet.</p>
+  <p class="small">Dernière sauvegarde exportée : <b>${S.lastExport ? esc(fMed(S.lastExport.slice(0, 10))) : 'jamais'}</b></p>
+  <button class="btn block" data-act="exportbk">Exporter une sauvegarde (.json)</button>
+  <button class="btn block danger" data-act="wipeall" style="margin-top:8px">Effacer toutes les données de cet appareil</button>
+  <label class="btn block sec" style="position:relative;overflow:hidden;margin-top:8px">Importer et synchroniser une sauvegarde<input type="file" id="bkfile" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
+  <p class="small muted" style="margin-bottom:0">L’import fusionne : pour chaque invitation, sortie ou fiche, la version la plus récente est gardée ; ce qui n’existe que d’un côté est ajouté. Exporte de temps en temps et range le fichier dans Fichiers (JW › Discours › Gestion orateur).</p></div>
+  <p class="small muted" style="text-align:center">${M.spList.filter(x => !x.ext).length} orateurs RP10 · ${DATA.outlines.length} plans · ${CONGS.length} assemblées</p>`;
+  openSheet('Réglages', h, { kind: 'settings' });
+}
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; } else if (c !== '\r') f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+async function importCSV(file) {
+  const text = (await file.text()).replace(/^﻿/, '');
+  const R = parseCSV(text); const hd = R.shift() || [];
+  const ix = k => hd.indexOf(k);
+  const need = ['Date', 'Congregation', 'PublicSpeaker', 'OutlineNumber'];
+  if (need.some(k => ix(k) < 0)) { toast('Fichier non reconnu (colonnes Date, Congregation, PublicSpeaker…)'); return; }
+  const rows = R.filter(r => r[ix('Date')]).map(r => {
+    const det = (r[ix('PublicSpeakerContactDetails')] || '').split('|').map(x => x.trim());
+    const ph = (det.slice(1).find(x => /\d{6}/.test(x.replace(/\s/g, ''))) || '').replace(/^\(m\)\s*/, '');
+    const em = det.slice(1).find(x => x.includes('@')) || '';
+    const o = { d: r[ix('Date')].replace(/\//g, '-'), c: r[ix('Congregation')] || '', s: r[ix('PublicSpeaker')] || '', n: Math.round(+r[ix('OutlineNumber')] || 0) };
+    if (ph) o.ph = ph; if (em) o.em = em; return o;
+  });
+  const m = file.name.match(/(\d{4})-(\d{2})-(\d{2})/);
+  await saveImp({ rows, date: m ? `${m[1]}-${m[2]}-${m[3]}` : TODAY, file: file.name });
+  toast(rows.length + ' lignes importées'); openSettings();
+}
+
+/* ---- formulaires orateur ---- */
+function openEditSpk(id) {
+  const s = id ? M.sp[id] : { name: '', cong: '', phone: '', email: '', talks: [], rem: '', notes: '' };
+  const h = `<div class="card">${id ? '' : `<div class="field"><label>Nom</label><input id="e-name" value=""></div><div class="field"><label>Assemblée</label><select id="e-cong">${CONGS.map(c => `<option value="${esc(c.id)}">${esc(U(c.name))}</option>`).join('')}<option value="">AUTRE (HORS RP10)</option></select></div><div class="field"><label>Assemblée (si autre)</label><input id="e-congExt"></div>`}
+  <div class="field"><label>Téléphone</label><input id="e-phone" type="tel" value="${esc(s.phone || '')}"></div>
+  <div class="field"><label>Mail</label><input id="e-email" type="email" value="${esc(s.email || '')}"></div>
+  <div class="field"><label>N° des discours (séparés par des virgules)</label><input id="e-talks" inputmode="numeric" value="${esc(s.talks.join(', '))}"></div>
+  <div class="field"><label>Mes notes</label><textarea id="e-notes" style="min-height:70px">${esc(s.notes || '')}</textarea></div>
+  <button class="btn block" data-act="savespk" data-v="${id || ''}">Enregistrer</button></div>
+  ${id ? '<p class="small muted">Modification locale – à reporter dans RP10</p>' : ''}`;
+  openSheet(id ? 'Modifier ' + s.name : 'Nouvel orateur', h, { kind: 'editspk', id });
+}
+
+/* ================== ÉVÉNEMENTS ================== */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, v = el.dataset.v;
+  if (el.tagName === 'SELECT' || el.tagName === 'INPUT' && el.type !== 'button') return;
+  switch (a) {
+    case 'tab': V.tab = v; location.hash = v; window.scrollTo(0, 0); render(); break;
+    case 'tab-sug': closeSheet(); V.tab = 'suggestions'; location.hash = 'suggestions'; render(); break;
+    case 'close': closeSheet(); break;
+    case 'back': backSheet(); break;
+    case 'evset': case 'evdel': {
+      const o = { ...(S.cfg || {}) }; const cur = String(M.C.special || '').split('\n').filter(l => l.trim() && !l.trim().startsWith(v));
+      if (a === 'evset') cur.push(`${v} : ${el.dataset.k}`);
+      o.special = cur.sort().join('\n'); o.specialSet = true;
+      SHEET_MODE = 'replace'; await saveCfg(o); toast(a === 'evset' ? el.dataset.k + ' – pas d’orateur' : 'Week-end libéré'); openSlot(v); break;
+    }
+    case 'settings': openSettings(); break;
+    case 'slot': openSlot(v); break;
+    case 'spk': e.stopPropagation(); openSpk(v); break;
+    case 'talk': openTalk(+v); break;
+    case 'inv': openInv(v); break;
+    case 'cong': V.ora.cong = v; render(); break;
+    case 'planpast': V.plan.past = v === '1'; render(); break;
+    case 'sugmode': V.sug.mode = v; render(); break;
+    case 'sugfilt': V.sug.filt = v; render(); break;
+    case 'orasort': V.ora.sort = v; render(); break;
+    case 'oramore': V.ora.lim += 60; render(); break;
+    case 'disfilt': V.dis.filt = v; render(); break;
+    case 'dissort': V.dis.sort = v; render(); break;
+    case 'dismore': V.dis.lim += 80; render(); break;
+    case 'cp': if (v) copy(v, v.includes('@') ? 'Adresse' : 'Numéro'); if (el.dataset.ch) selCh(el.dataset.ch); break;
+    case 'waopen': selCh('wa'); break;
+    case 'mailopen': selCh('mail'); break;
+    case 'smsopen': selCh('sms'); break;
+    case 'setch': selCh(el.dataset.k); break;
+    case 'invch': { SHEET_MODE = 'replace'; const i = readInvForm(S.inv[v]); i.ch = i.ch === el.dataset.k ? '' : el.dataset.k; await saveInv(i); openInv(v); break; }
+    case 'invite': e.stopPropagation(); openInvite(v, el.dataset.n ? +el.dataset.n : 0); break;
+    case 'tick': {
+      const c = sheetCtx; const g = el.dataset.g; const chk = el.querySelector('.chk'); const on = !chk.classList.contains('on');
+      chk.classList.toggle('on', on); chk.textContent = on ? '✓' : '';
+      if (g === 'n') { const n = +v; c.n = on ? [...c.n, n] : c.n.filter(x => x !== n); }
+      if (g === 'nn') { const n = +v; c.nn = on ? [...c.nn, n] : c.nn.filter(x => x !== n); }
+      if (g === 'd') c.d = on ? [...c.d, v] : c.d.filter(x => x !== v);
+      if (g === 'from') c.from = on;
+      if (g === 'cc') { c.ccOn = on; updWa(); }
+      if (g === 'rev') { const ta = $('#m-body'); ta.value = on ? (ta.value.includes(c.revTxt) ? ta.value : insertBeforeSig(ta.value, c.revTxt)) : ta.value.replace(c.revTxt + '\n\n', '').replace(c.revTxt, ''); updWa(); }
+      break;
+    }
+    case 'compose1': {
+      const c = sheetCtx; const s = M.sp[c.sid];
+      if (!c.n.length && !(c.nn || []).length) { toast('Choisis au moins un thème'); break; }
+      const ns0 = c.n.slice().sort((a, b) => a - b), nn = (c.nn || []).slice().sort((a, b) => a - b), ds = c.d.slice().sort(), from = c.from;
+      const ns = [...ns0, ...nn];
+      openComposer('contact', s, mailVars(s, { ns: ns0, nn, ds, from }), async (ch) => {
+        const ex = s.pending;
+        const i = ex ? ex : { id: uid(), sid: s.id, status: 'contact', saisi: false, notes: '', date: '', n: 0, log: [] };
+        i.propN = ns; i.propD = ds; i.n = ns.length === 1 ? ns[0] : (ns.includes(i.n) ? i.n : 0); i.date = ds.length === 1 ? ds[0] : (ds.includes(i.date) ? i.date : '');
+        setStatus(i, 'contact', ch);
+        await saveInv(i); toast('Invitation enregistrée'); openInv(i.id);
+      });
+      break;
+    }
+    case 'mail': mailFromInv(el.dataset.k, v); break;
+    case 'mcopy': copy($('#m-body').value, 'Texte'); break;
+    case 'mcopysub': copy($('#m-sub').value, 'Objet'); break;
+    case 'msent': if (!sheetCtx?.chSel) { toast('Indique par quel canal il a été envoyé'); document.getElementById('m-chs')?.scrollIntoView({ block: 'center' }); break; } SHEET_MODE = 'reset'; if (sheetCtx?.after) sheetCtx.after(sheetCtx.chSel); break;
+    case 'setst': { SHEET_MODE = 'replace';
+      const i = readInvForm(S.inv[v]); if (el.dataset.k === i.status) break;
+      if (['confirme', 'rappel'].includes(el.dataset.k) && (!i.date || !i.n)) { toast('Date et discours retenus à choisir avant confirmation'); break; }
+      if (el.dataset.k === 'confirme' && !RESERVED.includes(S.inv[v].status)) { const { conf, rest } = confirmFrom(i, i.date, i.n, i.ch, i.notes); await saveInv(conf); if (rest) await saveInv(rest); await ensureTalk(conf.sid, conf.n); toast(rest ? 'Discours confirmé – proposition gardée' : 'Statut : Confirmé'); openInv(conf.id); break; }
+      setStatus(i, el.dataset.k); if (el.dataset.k === 'venu' && !i.date) i.date = TODAY;
+      await saveInv(i); openInv(v); toast('Statut : ' + STATUS[el.dataset.k].s); break;
+    }
+    case 'saisi': { e.stopPropagation(); const i = { ...S.inv[v] }; i.saisi = !i.saisi; await saveInv(i); toast(i.saisi ? 'Saisie planning : effectuée' : 'Saisie planning : à faire'); break; }
+    case 'sugtype': V.sug.type = v; render(); break;
+    case 'msg': { e.stopPropagation(); const inv = el.dataset.inv || (sheetCtx && sheetCtx.kind === 'inv' && S.inv[sheetCtx.id]?.sid === v ? sheetCtx.id : ''); openMsgChooser(v, inv); break; }
+    case 'nouvmore': { const rows = [...document.querySelectorAll('#nouv .sel')]; let k = 0; rows.forEach(r => { if (r.style.display === 'none' && k < 5) { r.style.display = ''; k++; } }); if (!rows.some(r => r.style.display === 'none')) el.remove(); break; }
+    case 'propose': openInvite(v, +($('#pd-n')?.value || 0), el.dataset.d || $('#pd-date')?.value || ''); break;
+    case 'outnew': openOut('', sheetCtx?.kind === 'spk' ? sheetCtx.id : ''); break;
+    case 'out': openOut(v); break;
+    case 'outsaisi': { e.stopPropagation(); const o = { ...S.out[v] }; o.saisi = !o.saisi; await saveOut(o); toast(o.saisi ? 'Saisie planning : effectuée' : 'Saisie planning : à faire'); if (sheetCtx?.kind === 'out') { SHEET_MODE = 'replace'; openOut(v); } break; }
+    case 'outdel': await delOut(v); closeSheet(); toast('Sortie supprimée'); break;
+    case 'outsave': {
+      const sid = $('#o-sid').value, date = $('#o-date').value, cv = $('#o-cong').value;
+      if (!sid || !date || !cv) { toast('Orateur, date et assemblée obligatoires'); break; }
+      if (cv === '_autre' && !$('#o-congName').value.trim()) { toast('Nom de l’assemblée à indiquer'); break; }
+      const o = { ...(v ? S.out[v] : { id: uid(), saisi: false }), sid, date, cong: cv === '_autre' ? '' : cv, congName: cv === '_autre' ? $('#o-congName').value.trim() : '', horaire: $('#o-horaire').value.trim(), n: +$('#o-n').value || 0, notes: $('#o-notes').value };
+      const clash = M.slotList.find(x => x.sid === sid && Math.abs(daysBetween(x.d, date)) <= 1 && !x.free);
+      await saveOut(o); if (o.n) await ensureTalk(sid, o.n);
+      toast(clash ? 'Attention : il a aussi un discours à Bussy ce week-end' : 'Sortie enregistrée'); SHEET_MODE = 'replace'; openOut(o.id); break;
+    }
+    case 'encours': {
+      const L = M.invs.filter(i => ['contact', 'discussion'].includes(i.status)).sort((a, b) => (a.upd || '') < (b.upd || '') ? -1 : 1);
+      openSheet('En attente', L.length ? `<div class="list">${L.map(i => { const sp = M.sp[i.sid]; return `<div class="row" data-act="inv" data-v="${i.id}">${i.date ? dateBox(i.date) : ''}<div class="main"><div class="t">${esc(spName(i.sid, i.name))}</div><div class="s">${esc((sp?.congName || '') + ' · ' + (i.acc ? 'Accord ' + talkLabel(i.n) : (i.propD?.length || 0) + ' date(s) proposée(s)') + ' · ' + ago((i.log || []).slice(-1)[0]?.at?.slice(0, 10) || TODAY))}</div></div>${invPill(i)}</div>`; }).join('')}</div>` : '<div class="card empty">Aucune invitation en attente</div>');
+      break;
+    }
+    case 'abandon': { SHEET_MODE = 'replace'; const i = clean(S.inv[v]); setStatus(i, 'abandon'); await saveInv(i); toast('Invitation abandonnée'); openInv(v); break; }
+    case 'confd': { const i = S.inv[v]; openPlanDirect(i.sid, i.n || 0, el.dataset.d, v); break; }
+    case 'nomsg': toast('Date et discours à fixer d’abord'); break;
+    case 'msgk': {
+      const c = sheetCtx; const k = el.dataset.k; 
+      if (k === 'contact') openInvite(c.sid, 0); else mailFromInv(k, c.invId);
+      break;
+    }
+    case 'locsort': V.loc.sort = v; render(); break;
+    case 'locmore': V.loc.tl += 40; render(); break;
+    case 'plan': { e.stopPropagation(); openPlanDirect(v, el.dataset.n ? +el.dataset.n : 0); break; }
+    case 'plandok': { SHEET_MODE = 'reset';
+      const c = sheetCtx; const date = $('#pd-date').value; const n = +$('#pd-n').value || 0;
+      if (!date) { toast('Choisis une date'); break; }
+      if (!n) { toast('Choisis le discours'); break; }
+      const base = c.invId ? S.inv[c.invId] : M.sp[c.sid]?.pending;
+      const { conf: i, rest } = confirmFrom(base ? clean(base) : { id: uid(), sid: c.sid, saisi: false, log: [] }, date, n, '', $('#pd-notes').value);
+      if (!i.sid) i.sid = c.sid;
+      await saveInv(i); if (rest) await saveInv(rest); toast(rest ? 'Discours confirmé – proposition gardée' : 'Discours programmé'); await ensureTalk(c.sid, n);
+      if (el.dataset.k === 'msg') { mailFromInv('confirmation', i.id); } else openInv(i.id);
+      break;
+    }
+    case 'togsaisi': { SHEET_MODE = 'replace'; const i = readInvForm(S.inv[v]); i.saisi = !i.saisi; await saveInv(i); openInv(v); break; }
+    case 'saveinv': { SHEET_MODE = 'replace';
+      const i = readInvForm(S.inv[v]);
+      const stSel = $('#f-st')?.value;
+      if (stSel && stSel !== i.status) {
+        if (['confirme', 'rappel'].includes(stSel) && (!i.date || !i.n)) { toast('Date et discours retenus à choisir avant confirmation'); break; }
+        if (stSel === 'confirme' && !RESERVED.includes(i.status)) { const { conf, rest } = confirmFrom(i, i.date, i.n, i.ch, i.notes); await saveInv(conf); if (rest) await saveInv(rest); await ensureTalk(conf.sid, conf.n); toast('Discours confirmé'); openInv(conf.id); break; }
+        setStatus(i, stSel); if (stSel === 'venu' && !i.date) i.date = TODAY;
+        await saveInv(i); toast('Statut : ' + STATUS[stSel].s); openInv(v); break;
+      }
+      const others = (i.propD || []).filter(d => d !== i.date && d > TODAY);
+      if (i.date && i.n && ['contact', 'discussion'].includes(i.status) && !i.acc && others.length) {
+        const acc = { id: uid(), sid: i.sid, date: i.date, n: i.n, acc: true, from: i.id, saisi: false, notes: '', log: [], ch: i.ch };
+        setStatus(acc, 'discussion', i.ch);
+        const rest = { ...i, date: '', n: 0, propD: others, propN: (i.propN || []).filter(x => x !== i.n) };
+        await saveInv(acc); await saveInv(rest); await ensureTalk(acc.sid, acc.n);
+        toast('Accord enregistré – proposition gardée pour les autres dates'); openInv(v); break;
+      }
+      if (i.date && i.n && i.status === 'contact') setStatus(i, 'discussion');
+      await saveInv(i); toast('Enregistré'); await ensureTalk(i.sid, i.n); openInv(v); break;
+    }
+    case 'askdel': $('#delzone').innerHTML = `<div class="confirmbox"><p style="margin:0 0 8px">Suppression définitive de l’invitation et du journal ?</p><div class="btns" style="margin:0"><button class="btn danger" data-act="del" data-v="${v}">Confirmer</button><button class="btn ghost" data-act="nodel">Annuler</button></div></div>`; break;
+    case 'nodel': $('#delzone').innerHTML = ''; break;
+    case 'del': SHEET_MODE = 'reset'; await delInv(v); closeSheet(); toast('Invitation supprimée'); break;
+    case 'track': { SHEET_MODE = 'replace';
+      const sl = M.slots[v]; if (!sl?.sid) break;
+      const i = { id: uid(), sid: sl.sid, date: v, n: sl.n || 0, status: 'confirme', saisi: true, notes: 'Suivi créé depuis l’export', log: [] };
+      setStatus(i, 'confirme'); await saveInv(i); openInv(i.id); break;
+    }
+    case 'assign': {
+      const d = v;
+      const opts = M.spList.filter(x => !x.ext && !x.next && !x.active).sort((a, b) => (b.local - a.local) || a.name.localeCompare(b.name));
+      openSheet('Attribuer', `<div class="card"><div class="field"><label>Orateur</label><input class="search" id="as-q" placeholder="Filtrer…" data-act="asq"><select id="as-s" size="8" style="height:auto">${opts.map(s => `<option value="${s.id}">${esc(s.name)} · ${esc(s.congName)}</option>`).join('')}</select></div><button class="btn block" data-act="assignok" data-v="${d}">Continuer</button></div>`, { kind: 'assign' });
+      break;
+    }
+    case 'assignok': {
+      const sid = $('#as-s').value; if (!sid) { toast('Choisis un orateur'); break; }
+      openPlanDirect(sid, 0, v); break;
+    }
+    case 'editspk': openEditSpk(v); break;
+    case 'newspk': openEditSpk(''); break;
+    case 'savespk': { SHEET_MODE = 'reset';
+      const talks = [...new Set(($('#e-talks').value.match(/\d+/g) || []).map(Number).filter(n => n > 0 && n < 200))].sort((a, b) => a - b);
+      const base = { phone: $('#e-phone').value.trim(), email: $('#e-email').value.trim(), talks, notes: $('#e-notes').value.trim() };
+      if (v) { await saveSpk(v, { ...(S.spk[v] || {}), ...base }); toast('Orateur mis à jour'); openSpk(v); }
+      else {
+        const name = $('#e-name').value.trim(); if (!name) { toast('Indique un nom'); break; }
+        const id = 'c' + uid(); await saveSpk(id, { custom: true, name, cong: $('#e-cong').value, congExt: $('#e-congExt').value.trim(), rem: '', ...base });
+        toast('Orateur ajouté'); openSpk(id);
+      }
+      break;
+    }
+    case 'savecfg': {
+      const o = { ...(S.cfg || {}) };
+      ['reunion1', 'heure1', 'switchDate', 'reunion2', 'heure2', 'adresse', 'adresseLigne', 'signature', 'appli', 'banUser', 'special'].forEach(k => o[k] = $('#c-' + k).value); o.specialSet = true;
+      o.minSpk = +$('#c-minSpk').value || 0; o.minLocal = +$('#c-minLocal').value || 0; o.minTalk = +$('#c-minTalk').value || 0;
+      o.tpl = {}; for (const k in DEFAULT_CFG.tpl) o.tpl[k] = { subject: $(`#t-${k}-subject`).value, body: $(`#t-${k}-body`).value };
+      await saveCfg(o); toast('Réglages enregistrés'); closeSheet(); break;
+    }
+    case 'tplreset': { $(`#t-${v}-subject`).value = DEFAULT_CFG.tpl[v].subject; $(`#t-${v}-body`).value = DEFAULT_CFG.tpl[v].body; toast('Texte d’origine remis (pense à enregistrer)'); break; }
+    case 'impreset': S.imp = null; await dbWrite('cfg', 'import', null); rebuild(); render(); openSettings(); break;
+    case 'exportbk': await exportBackup(); break;
+    case 'wipeall': if (confirm('Effacer toutes les données de cet appareil ? Exporte une sauvegarde avant si besoin. Cette action est définitive.')) { try { localStorage.removeItem('orateurs-bussy-base'); localStorage.removeItem(LS); } catch (e) { } location.reload(); } break;
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'oraq') { V.ora.q = el.value; V.ora.lim = 60; render(); }
+  if (el.id === 'disq') { V.dis.q = el.value; V.dis.lim = 80; render(); }
+  if (el.id === 'm-sub' || el.id === 'm-body') updWa();
+  if (el.id === 'as-q') { const q = norm(el.value); [...$('#as-s').options].forEach(o => o.hidden = q && !q.split(' ').every(w => norm(o.text).includes(w))); }
+  if (el.id === 'f-date') { const d2 = $('#f-date2'); if (d2) { d2.style.display = el.value === '_autre' ? '' : 'none'; if (el.value !== '_autre') d2.value = el.value; } }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.act === 'sugcong') { V.sug.cong = el.value; render(); }
+  if (el.dataset.act === 'oracong') { V.ora.cong = el.value; V.ora.lim = 60; render(); }
+  if (el.id === 'csvfile' && el.files[0]) importCSV(el.files[0]);
+  if (el.id === 'o-cong') { $('#o-other').style.display = el.value === '_autre' ? '' : 'none'; const c = CONG[el.value]; $('#o-info').textContent = c ? 'Salle : ' + (c.address || '—') + (c.cd?.name ? ' · Coord. : ' + c.cd.name : '') : ''; }
+  if (el.id === 'o-sid') { const cur = +$('#o-n').value || 0; $('#o-n').innerHTML = outTalkOpts(el.value, cur); }
+  if (el.id === 'rp10file' && el.files[0]) importRP10(el.files[0]);
+  if (el.id === 'bkfile' && el.files[0]) { importBackup(el.files[0]); el.value = ''; }
+});
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== V.tab) { V.tab = h; render(); } });
+
+window.addEventListener('error', e => toast('Erreur : ' + (e.message || 'inconnue')));
+window.addEventListener('unhandledrejection', e => toast('Erreur : ' + (e.reason?.message || e.reason?.code || 'inconnue')));
+/* ================== DÉMARRAGE ================== */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+(function start() {
+  const h = location.hash.slice(1); if (TABS.some(t => t[0] === h)) V.tab = h;
+  rebuild(); render(); setSync('wait');
+  initStore();
+})();
+</script>
+</body>
+</html>
