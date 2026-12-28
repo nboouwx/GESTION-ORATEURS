@@ -58,6 +58,7 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)
 .p-contact{background:var(--blue);color:var(--blueI)}
 .p-discussion{background:var(--amber);color:var(--amberI)}
 .p-confirme{background:var(--green);color:var(--greenI)}
+.p-datefix{background:#e6f2d6;color:#4f6b22}
 .p-rappel{background:var(--teal);color:var(--tealI)}
 .p-venu,.p-fait{background:var(--grey);color:var(--greyI)}
 .p-prog{background:var(--green);color:var(--greenI)}
@@ -192,22 +193,43 @@ const LEGACY = DATA.legacy || {};
 const pkey = name => 'p-' + norm(name).replace(/ /g, '-');
 const U = s => String(s || '').toLocaleUpperCase('fr-FR');
 const LOCAL = 'Bussy';
-// Communications et rappels (fichier COMMUNICATION DISCOURS.txt)
-const COMMS = {
-  ban: Object.assign(
-    Object.fromEntries([84, 85, 87, 92, 94, 97, 105, 106, 109, 117, 119, 120, 124, 126, 139, 141, 144, 145, 148, 149, 151, 154, 155, 157, 158, 163, 164, 165, 167, 168].map(n => [n, { from: '2026-09-01', why: 'Retiré au 01/09/2026 (communication mai 2026)' }])),
-    { 118: { from: '2026-05-01', why: 'Retiré au 01/05/2026 – nouvelle version en 2027 (communication févr. 2026)' } }),
-  rev: { nums: [40, 71, 98, 102, 176], label: 'Plan révisé (avril 2026)',
-    text: 'Petit rappel : le plan de ce discours a été révisé en avril 2026 (compréhension affinée de 1 Thessaloniciens 5:3 et de Révélation 17:16, 17). Merci de t’assurer d’utiliser la version la plus récente du plan et des images qui l’accompagnent.' }
-};
-DATA.outlines.forEach(o => { o.ban0 = !!o.ban; if (o.ban0) o.why0 = 'Ne pas utiliser (S-99)'; o.rev = COMMS.rev.nums.includes(o.n); });
+// Plans de discours : modifiés, interdits pendant une période, supprimés (modifiables dans les Réglages)
+const SEPT26 = [84, 85, 87, 92, 94, 97, 105, 106, 109, 117, 119, 120, 124, 126, 139, 141, 144, 145, 148, 149, 151, 154, 155, 157, 158, 163, 164, 165, 167, 168];
+const NEW_TITLES = { 57: 'Prendrez-vous parti pour le vrai culte ?', 122: 'La fin des guerres : Comment ?', 123: 'Pourquoi les vrais chrétiens doivent-ils être différents ?', 130: 'Qui réparera la terre ?' };
+const DEFAULT_PLANS = () => ({
+  rev: [40, 71, 98, 102, 176].map(n => ({ n, date: '2026-04', title: '' })).concat([57, 122, 123, 130].map(n => ({ n, date: '2026-12', title: NEW_TITLES[n] }))),
+  period: [{ n: 108, from: '2027-01-01', to: '2027-09-30' }],
+  del: [{ n: 118, from: '2026-05-01' }].concat(SEPT26.map(n => ({ n, from: '2026-09-01' })))
+});
+function plansOf(C) {
+  const P = C && C.plans ? JSON.parse(JSON.stringify(C.plans)) : DEFAULT_PLANS();
+  P.rev = P.rev || []; P.period = P.period || []; P.del = P.del || [];
+  P.rev.forEach(r => { if (!r.title && NEW_TITLES[r.n]) r.title = NEW_TITLES[r.n]; }); // nouveaux thèmes (communication de décembre 2026)
+  (String((C && C.banUser) || '').match(/\d+/g) || []).map(Number).forEach(n => { if (!P.del.some(x => x.n === n)) P.del.push({ n, from: '' }); });
+  return P;
+}
+const fMonth = ym => { if (!ym) return ''; const [y, m] = ym.split('-').map(Number); return new Date(y, (m || 1) - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); };
+const revOf = n => OUT[n]?.rev ? { label: 'Plan révisé' + (OUT[n].revDate ? ' (' + fMonth(OUT[n].revDate) + ')' : '') } : null;
+function revText(nums) { // une phrase par date de révision
+  const by = {}; nums.filter(n => OUT[n]?.rev).forEach(n => (by[OUT[n].revDate || ''] = by[OUT[n].revDate || ''] || []).push(n));
+  const parts = Object.entries(by); if (!parts.length) return '';
+  const one = ([d, ns]) => (ns.length > 1 ? 'les plans des discours n° ' + ns.join(', ') + ' ont été révisés' : 'le plan du discours n° ' + ns[0] + ' a été révisé') + (d ? ' en ' + fMonth(d) : '');
+  return 'Petit rappel : ' + parts.map(one).join(' ; ') + '. Merci de t’assurer d’utiliser la version la plus récente du plan et des images qui l’accompagnent.';
+}
+DATA.outlines.forEach(o => { o.ban0 = !!o.ban; if (o.ban0) o.why0 = 'Ne pas utiliser (S-99)'; o.title0 = o.title; });
 function applyBans(C) {
-  const user = new Set((String(C.banUser || '').match(/\d+/g) || []).map(Number));
+  const P = plansOf(C);
   DATA.outlines.forEach(o => {
-    const c = COMMS.ban[o.n];
-    o.ban = o.ban0 || !!c || user.has(o.n);
-    o.banWhy = o.ban0 ? o.why0 : c ? c.why : user.has(o.n) ? 'Retiré (réglages)' : '';
-    o.banFrom = c ? c.from : '';
+    const r = P.rev.find(x => x.n === o.n);
+    const del = P.del.find(x => x.n === o.n);
+    const per = P.period.find(x => x.n === o.n && (!x.to || TODAY <= x.to)); // une période passée ne compte plus
+    const revived = !!(r && r.title && o.ban0); // « Ne pas utiliser » révisé avec un nouveau thème : de nouveau utilisable
+    o.title = r && r.title ? r.title : o.title0;
+    o.rev = !!r; o.revDate = r ? r.date || '' : '';
+    o.ban = (o.ban0 && !revived) || !!del || !!per;
+    o.banWhy = del ? (del.from ? 'Supprimé à partir du ' + fMed(del.from) : 'Supprimé') : per ? `Ne pas présenter du ${fMed(per.from)} au ${fMed(per.to)}` : (o.ban0 && !revived) ? o.why0 : '';
+    o.banFrom = del ? del.from || '' : per ? per.from || '' : '';
+    o.banTo = !del && per ? per.to || '' : '';
   });
 }
 
@@ -238,13 +260,14 @@ const DEFAULT_CFG = DATA.defaultCfg || {
 const STATUS = {
   contact:   { l: "1er contact envoyé", s: "Contacté" },
   discussion:{ l: "En discussion", s: "En discussion" },
+  datefix:   { l: "Date fixée – thème à définir", s: "Date fixée" },
   confirme:  { l: "Confirmé (mail envoyé)", s: "Confirmé" },
   rappel:    { l: "Rappel J-7 envoyé", s: "Rappel envoyé" },
   venu:      { l: "Venu", s: "Venu" },
   abandon:   { l: "Abandonné", s: "Abandonné" }
 };
-const ACTIVE = ['contact', 'discussion', 'confirme', 'rappel'];
-const RESERVED = ['confirme', 'rappel', 'venu'];
+const ACTIVE = ['contact', 'discussion', 'datefix', 'confirme', 'rappel'];
+const RESERVED = ['datefix', 'confirme', 'rappel', 'venu'];
 const CH = { wa: 'WhatsApp', sms: 'SMS', mail: 'Mail', tel: 'Appel', oral: 'De vive voix' };
 const MAILKIND_STATUS = { contact: 'contact', confirmation: 'confirme', rappel: 'rappel' };
 
@@ -329,6 +352,31 @@ async function delInv(id) { delete S.inv[id]; rebuild(); render(); return dbWrit
 async function saveOut(o) { o.upd = new Date().toISOString(); S.out[o.id] = o; rebuild(); render(); const b = clean(o); delete b.id; return dbWrite('out', o.id, b); }
 async function delOut(id) { delete S.out[id]; rebuild(); render(); return dbWrite('out', id, null); }
 async function saveSpk(id, o) { S.spk[id] = o; rebuild(); render(); return dbWrite('spk', id, clean(o)); }
+function plansSection(C) {
+  const P = plansOf(C), t = n => OUT[n] ? esc(OUT[n].title) : '<span style="color:var(--redI)">n° inconnu</span>';
+  const x = (k, i) => `<button class="btn sm ghost" data-act="pl-del" data-k="${k}" data-v="${i}" aria-label="Retirer" style="flex:none;padding:4px 9px">✕</button>`;
+  const rows = (k, L, f) => L.length ? `<div class="list" style="box-shadow:none;border:1px solid var(--line);margin:6px 0 10px">${L.map((e, i) => `<div class="row" style="cursor:default;padding:8px 10px"><div class="main"><div class="t" style="white-space:normal">n° ${e.n} – ${t(e.n)}</div><div class="s">${f(e)}</div></div>${x(k, i)}</div>`).join('')}</div>` : '<p class="small muted">Aucun.</p>';
+  const s99 = DATA.outlines.filter(o => o.ban0).map(o => o.n).join(', ');
+  return `<h3>Plans de discours</h3>
+  <div class="card"><div style="font-weight:600">Plans modifiés</div><p class="small muted" style="margin:2px 0 0">Les mails rappellent d’utiliser la version la plus récente du plan.</p>
+    ${rows('rev', P.rev.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.n - b.n), e => 'Révisé' + (e.date ? ' en ' + fMonth(e.date) : '') + (e.title ? ' · nouveau thème' : ''))}
+    <div class="rowgap"><div class="field" style="flex:0 0 76px"><label>N°</label><input id="pl-rev-n" type="number" inputmode="numeric" min="1"></div><div class="field" style="flex:1"><label>Mois de la modification</label><input id="pl-rev-d" type="month"></div></div>
+    <div class="field"><label>Nouveau thème (si le titre a changé)</label><input id="pl-rev-t" placeholder="Laisser vide si le titre ne change pas"></div>
+    <button class="btn sm sec block" data-act="pl-add" data-k="rev">Ajouter le plan modifié</button></div>
+  <div class="card"><div style="font-weight:600">À ne pas utiliser pendant une période</div><p class="small muted" style="margin:2px 0 0">Non proposé pendant la période, puis de nouveau proposé tout seul.</p>
+    ${rows('period', P.period.slice().sort((a, b) => (a.from || '').localeCompare(b.from || '') || a.n - b.n), e => `Du ${esc(fMed(e.from))} au ${esc(fMed(e.to))}${e.to && e.to < TODAY ? ' · terminé' : ''}`)}
+    <div class="rowgap"><div class="field" style="flex:0 0 76px"><label>N°</label><input id="pl-per-n" type="number" inputmode="numeric" min="1"></div><div class="field" style="flex:1"><label>Du</label><input id="pl-per-f" type="date"></div><div class="field" style="flex:1"><label>Au</label><input id="pl-per-t" type="date"></div></div>
+    <button class="btn sm sec block" data-act="pl-add" data-k="period">Ajouter la période</button></div>
+  <div class="card"><div style="font-weight:600">Plans supprimés</div><p class="small muted" style="margin:2px 0 0">Plus jamais proposés ; un avertissement s’affiche s’ils sont prévus après la date.</p>
+    ${rows('del', P.del.slice().sort((a, b) => (b.from || '').localeCompare(a.from || '') || a.n - b.n), e => e.from ? 'Supprimé à partir du ' + esc(fMed(e.from)) : 'Supprimé')}
+    <div class="rowgap"><div class="field" style="flex:0 0 76px"><label>N°</label><input id="pl-del-n" type="number" inputmode="numeric" min="1"></div><div class="field" style="flex:1"><label>À partir du (facultatif)</label><input id="pl-del-f" type="date"></div></div>
+    <button class="btn sm sec block" data-act="pl-add" data-k="del">Ajouter le plan supprimé</button>
+    <p class="small muted" style="margin-bottom:0">Toujours exclus aussi : « Ne pas utiliser » de la S-99 (${s99}), sauf s’ils sont ajoutés aux plans modifiés avec un nouveau thème.</p></div>`;
+}
+async function plansSave(P) {
+  const top = $('#sheet').scrollTop; const o = { ...(S.cfg || {}), plans: P }; delete o.banUser;
+  await saveCfg(o); SHEET_MODE = 'replace'; openSettings(); $('#sheet').scrollTop = top;
+}
 async function saveCfg(o) { S.cfg = o; rebuild(); render(); return dbWrite('cfg', 'main', clean(o)); }
 async function saveRP10(o) { S.rp10 = o; rebuild(); render(); return dbWrite('cfg', 'rp10', clean(o)); }
 async function saveImp(o) { S.imp = o; rebuild(); render(); return dbWrite('cfg', 'import', clean(o)); }
@@ -554,11 +602,28 @@ function rebuild() {
     // ajoute les dates S-99 non couvertes
     DATA.history.filter(h => h.src === 'S-99').forEach(h => { if (!hist.some(x => x.n === h.n && Math.abs(daysBetween(x.d, h.d)) <= 2)) hist.push({ ...h }); });
   } else hist = DATA.history.map(h => { const x = { ...h }; if (x.sid) { x.sid = resolve(x.sid, x.s); if (!sp[x.sid]) delete x.sid; } return x; });
+  // --- vérification des rattachements historique ↔ orateurs RP10 ---
+  // Un passage n'est rattaché à un orateur RP10 que si prénom ET nom correspondent (fautes de frappe tolérées).
+  // Sinon il reste un orateur hors circonscription, jamais proposé. Un orateur hors RP10 dont le nom correspond
+  // à un seul orateur RP10 (ex. « NDONGUE » / « Dongue ») est fusionné avec lui.
+  const tokOk = (a, b) => { const A = norm(a).split(' ').filter(w => w.length > 1), Bt = norm(b).split(' ').filter(w => w.length > 1); if (!A.length || !Bt.length) return false; const [x, y] = A.length <= Bt.length ? [A, Bt] : [Bt, A]; return x.every(w => y.some(v => v === w || sim(w, v) >= .8)); };
+  const rp10List = Object.values(sp).filter(x => !x.ext);
+  let ek = 0; const merged = new Set(), usedExt = new Set();
+  const extFor = h => { const k = norm(h.s); if (byNorm[k] && sp[byNorm[k]] && sp[byNorm[k]].ext) return byNorm[k]; const id = 'x' + (ek++); sp[id] = { id, name: h.s, cong: '', congExt: h.c && h.c !== 'non précisée' ? h.c : '', phone: '', email: '', talks: [], rem: '', ext: true }; byNorm[k] = id; return id; };
+  hist.forEach(h => {
+    if (!h.sid || !h.s) return; const s0 = sp[h.sid]; if (!s0) return;
+    if (!s0.ext && !tokOk(h.s, s0.name)) { h.sid = extFor(h); const e = sp[h.sid]; if (h.n && !e.talks.includes(h.n)) e.talks.push(h.n); }
+    else if (s0.ext) { const m = rp10List.filter(x => tokOk(x.name, h.s)); if (m.length === 1) { merged.add(h.sid); h.sid = m[0].id; } }
+    if (sp[h.sid] && sp[h.sid].ext) usedExt.add(h.sid);
+  });
+  merged.forEach(id => { if (!usedExt.has(id) && !Object.values(S.inv).some(i => i.sid === id)) delete sp[id]; });
   hist.forEach(h => { if (C.moves[h.d]) h.d = C.moves[h.d]; h.ev = !h.sid && !!h.s && isEventRow(h); });
   for (const id in S.inv) { const i = S.inv[id]; if (C.moves[i.date]) i.date = C.moves[i.date]; if (i.propD) i.propD = i.propD.map(d => C.moves[d] || d); }
   hist.sort((a, b) => a.d < b.d ? -1 : 1);
   Object.values(sp).forEach(s => s.talks.sort((a, b) => a - b));
 
+  // passé la date, un discours confirmé (ou une date fixée) compte comme effectué : plus besoin de cocher « Venu »
+  for (const id in S.inv) { const i = S.inv[id]; if (['datefix', 'confirme', 'rappel'].includes(i.status) && i.date && i.date < TODAY) i.status = 'venu'; }
   const invs = Object.values(S.inv);
   // --- par discours ---
   const tLast = {}, tNext = {}, tCount = {}, tHist = {};
@@ -695,7 +760,7 @@ function slotRow(sl) {
   else if (sl.st === 'event') { t = esc(sl.row.s || sl.row.c); s = fMed(sl.d); }
   else { const sp = M.sp[sl.sid]; t = esc(spName(sl.sid, sl.row?.s || sl.inv?.name)); s = esc((sp ? sp.congName : U(sl.row?.c || '')) + ' · ' + (sl.n ? 'n° ' + sl.n + ' ' + (OUT[sl.n]?.title || '') : 'Thème : à préciser')); }
   const saisi = sl.inv && ['confirme', 'rappel', 'venu'].includes(sl.inv.status) ? `<span title="Saisi dans ${esc(M.C.appli)}" class="chk ${sl.inv.saisi ? 'on' : ''}" data-act="saisi" data-v="${sl.inv.id}">${sl.inv.saisi ? '✓' : ''}</span>` : '';
-  const warn = sl.n && OUT[sl.n]?.ban && sl.d >= (OUT[sl.n].banFrom || '0') && sl.d >= TODAY ? '<span class="pill p-ban">Plan retiré</span>' : '';
+  const warn = sl.n && OUT[sl.n]?.ban && sl.d >= (OUT[sl.n].banFrom || '0') && (!OUT[sl.n].banTo || sl.d <= OUT[sl.n].banTo) && sl.d >= TODAY ? '<span class="pill p-ban">Plan retiré</span>' : '';
   const loc = sl.loc ? `<span class="tag ${sl.loc === 'L' ? 'old' : ''}" style="margin:0">${sl.loc === 'L' ? 'Local' : 'Ext.'}</span>` : '';
   return `<div class="row" data-act="slot" data-v="${sl.d}">${dateBox(sl.d)}<div class="main"><div class="t">${t}</div><div class="s">${s}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${sl.inv ? invPill(sl.inv) : pill(sl.st)}${warn}<div class="rowgap" style="gap:6px">${loc}${saisi}</div></div></div>`;
 }
@@ -705,9 +770,10 @@ function todos() {
   M.invs.forEach(i => {
     const nm = spName(i.sid, i.name);
     if (['confirme'].includes(i.status) && i.date && i.date >= TODAY && daysBetween(TODAY, i.date) <= 9) out.push({ p: 1, ic: '✉️', bg: 'var(--teal)', t: `Rappel J-7 – ${nm}`, s: fShort(i.date), act: 'inv', v: i.id });
-    if (['contact', 'discussion'].includes(i.status) && i.date && i.n) out.push({ p: 2, ic: '✅', bg: 'var(--green)', t: `Confirmation – ${nm}`, s: fShort(i.date), act: 'inv', v: i.id });
+    if (['contact', 'discussion', 'datefix'].includes(i.status) && i.date && i.n) out.push({ p: 2, ic: '✅', bg: 'var(--green)', t: `Confirmation – ${nm}`, s: fShort(i.date), act: 'inv', v: i.id });
+    if (i.status === 'datefix' && !i.n) out.push({ p: 2, ic: '🗓️', bg: 'var(--blue)', t: `Thème à définir – ${nm}`, s: i.date ? fShort(i.date) : '', act: 'inv', v: i.id });
     if (['confirme', 'rappel', 'venu'].includes(i.status) && !i.saisi) out.push({ p: 3, ic: '📝', bg: 'var(--amber)', t: `Saisie planning – ${nm}`, s: i.date ? fShort(i.date) : 'Date à préciser', act: 'inv', v: i.id, tick: i.id });
-    if (i.n && OUT[i.n]?.ban && ACTIVE.includes(i.status) && (!i.date || i.date >= (OUT[i.n].banFrom || '0'))) out.push({ p: 0, ic: '⚠️', bg: 'var(--red)', t: `Plan retiré n° ${i.n} – ${nm}`, s: OUT[i.n].banWhy, act: 'inv', v: i.id });
+    if (i.n && OUT[i.n]?.ban && ACTIVE.includes(i.status) && (!i.date || (i.date >= (OUT[i.n].banFrom || '0') && (!OUT[i.n].banTo || i.date <= OUT[i.n].banTo)))) out.push({ p: 0, ic: '⚠️', bg: 'var(--red)', t: `Plan retiré n° ${i.n} – ${nm}`, s: OUT[i.n].banWhy, act: 'inv', v: i.id });
     if (['confirme', 'rappel'].includes(i.status) && i.date && i.date < TODAY) out.push({ p: 2, ic: '👋', bg: 'var(--grey)', t: `Présence à confirmer – ${nm}`, s: fShort(i.date), act: 'inv', v: i.id });
     if (['contact'].includes(i.status)) { const last = (i.log || []).slice(-1)[0]?.at || i.upd; if (last && daysBetween(last.slice(0, 10), TODAY) >= 10) out.push({ p: 4, ic: '⏳', bg: 'var(--blue)', t: `Relance – ${nm}`, s: `Sans réponse : ${daysBetween(last.slice(0, 10), TODAY)} j`, act: 'inv', v: i.id }); }
   });
@@ -972,7 +1038,7 @@ function openSpk(id) {
 }
 function openTalk(n) {
   const o = OUT[n]; if (!o) return;
-  let h = `<div class="card"><div style="font-weight:600;font-size:16px">${esc(o.title)}</div>${o.ban ? `<div class="note" style="background:var(--red);color:var(--redI)">⛔ ${esc(o.banWhy)}</div>` : ''}${o.rev ? `<div class="note">${esc(COMMS.rev.label)}</div>` : ''}<div class="btns" style="margin-bottom:0">${o.ban ? pill('ban', 'Ne plus utiliser') : ''}${o.apv ? pill('apv', '★ À pourvoir' + (o.apvLast ? ' · ' + o.apvLast : '')) : ''}</div>
+  let h = `<div class="card"><div style="font-weight:600;font-size:16px">${esc(o.title)}</div>${o.ban ? `<div class="note" style="background:var(--red);color:var(--redI)">⛔ ${esc(o.banWhy)}</div>` : ''}${o.rev ? `<div class="note">${esc(revOf(o.n).label)}</div>` : ''}<div class="btns" style="margin-bottom:0">${o.ban ? pill('ban', 'Ne plus utiliser') : ''}${o.apv ? pill('apv', '★ À pourvoir' + (o.apvLast ? ' · ' + o.apvLast : '')) : ''}</div>
   <div class="kv"><span>Dernière présentation</span><span>${M.tLast[n] ? esc(fMed(M.tLast[n])) : '—'}</span></div>${M.tNext[n] ? `<div class="kv"><span>Programmé</span><span>${esc(fMed(M.tNext[n]))}</span></div>` : ''}<div class="kv"><span>Présentations depuis 2023</span><span>${M.tCount[n] || 0}</span></div><div class="kv"><span>Version du plan</span><span>${esc(o.upd || '—')}</span></div></div>`;
   if (!o.ban) {
     const C = talkCandidates(n);
@@ -1027,16 +1093,17 @@ function openInv(id) {
     <div class="kv"><span>Discours</span><span>${i.n ? esc(talkLabel(i.n)) : '—'}</span></div>
     ${!rsv && act ? '<div class="kv"><span>Planning</span><span class="muted">Non réservé tant que non confirmé</span></span></div>' : ''}</div>`;
   if (i.n && OUT[i.n]?.ban) h += `<div class="note" style="background:var(--red);color:var(--redI)">⛔ Discours n° ${i.n} : ${esc(OUT[i.n].banWhy)}</div>`;
-  if (i.n && OUT[i.n]?.rev) h += `<div class="note">${esc(COMMS.rev.label)}</div>`;
+  if (i.n && OUT[i.n]?.rev) h += `<div class="note">${esc(revOf(i.n).label)} – utiliser la version la plus récente du plan</div>`;
   // action principale
   const acts = [];
-  if (['contact', 'discussion'].includes(i.status) && i.date && i.n) acts.push(`<button class="btn" data-act="mail" data-k="confirmation" data-v="${id}">Envoyer la confirmation</button>`);
+  if (['contact', 'discussion', 'datefix'].includes(i.status) && i.date && i.n) acts.push(`<button class="btn" data-act="mail" data-k="confirmation" data-v="${id}">Envoyer la confirmation</button>`);
+  if (i.status === 'datefix' && !i.n) h += `<div class="note">Date retenue avec le frère : le week-end est réservé. Choisis le discours dans « Modifier » quand il est décidé, puis envoie la confirmation.</div>`;
+  if (['contact', 'discussion'].includes(i.status) && i.date && !i.n && !i.acc) acts.push(`<button class="btn sec" data-act="datefixd" data-v="${id}" data-d="${i.date}">Fixer la date (thème à définir)</button>`);
   if (i.status === 'confirme' && i.date && i.date >= TODAY) acts.push(`<button class="btn" data-act="mail" data-k="rappel" data-v="${id}">Envoyer le rappel J-7</button>`);
-  if (['confirme', 'rappel'].includes(i.status) && i.date && i.date <= TODAY) acts.push(`<button class="btn" data-act="setst" data-k="venu" data-v="${id}">Présence : venu</button>`);
   if (acts.length) h += `<div class="btns">${acts.join('')}</div>`;
   if (rsv) h += `<div class="sel" data-act="togsaisi" data-v="${id}" style="padding:10px;margin:8px 0;border-radius:12px;background:${i.saisi ? 'var(--green)' : 'var(--amber)'}"><span class="chk ${i.saisi ? 'on' : ''}" style="background:${i.saisi ? '' : '#fff'}">${i.saisi ? '✓' : ''}</span><div class="main"><div style="font-weight:600">Saisie planning</div><div class="small muted">${i.saisi ? 'Effectuée' : 'À faire'}</div></div></div>`;
   // proposition : confirmer une date / accords
-  if (isProp && (i.propD || []).filter(d => d > TODAY).length) h += `<h3>Confirmer une date proposée</h3><div class="btns">${i.propD.filter(d => d > TODAY).map(d => `<button class="btn sec" data-act="confd" data-v="${id}" data-d="${d}">${esc(fMed(d).replace(/ \d{4}$/, ''))}</button>`).join('')}</div>`;
+  if (isProp && (i.propD || []).filter(d => d > TODAY).length) h += `<h3>Confirmer une date proposée</h3><div class="btns">${i.propD.filter(d => d > TODAY).map(d => `<button class="btn sec" data-act="confd" data-v="${id}" data-d="${d}">${esc(fMed(d).replace(/ \d{4}$/, ''))}</button>`).join('')}</div><h3>Date fixée, thème encore à définir</h3><div class="btns">${i.propD.filter(d => d > TODAY).map(d => `<button class="btn ghost" data-act="datefixd" data-v="${id}" data-d="${d}">${esc(fMed(d).replace(/ \d{4}$/, ''))}</button>`).join('')}</div>`;
   const kids = M.invs.filter(x => x.from === id && x.id !== id && ACTIVE.includes(x.status));
   if (kids.length) h += `<h3>Accords</h3><div class="list">${kids.sort((a, b) => a.date < b.date ? -1 : 1).map(x => `<div class="row" data-act="inv" data-v="${x.id}">${dateBox(x.date)}<div class="main"><div class="t" style="font-weight:500">${esc(talkLabel(x.n))}</div></div>${invPill(x)}</div>`).join('')}</div>`;
   if (isProp && i.propN?.length) h += `<div class="card small"><b>Discours proposés</b><br>${i.propN.map(n => esc(talkLabel(n))).join('<br>')}</div>`;
@@ -1130,13 +1197,13 @@ function openComposer(kind, s, vars, after) {
   const nThemes = vars.themes === '…' ? 0 : vars.themes.split('\n').length;
   if (nThemes === 1) body = body.replace('de choisir parmi les thèmes suivants', 'le thème suivant').replace('les thèmes suivants', 'le thème suivant').replace('l’un de tes discours suivants', 'le discours suivant');
   const revN = (vars._ns || []).filter(n => OUT[n]?.rev);
-  const revTxt = revN.length ? (revN.length === 1 && kind !== 'contact' ? COMMS.rev.text : `Petit rappel : ${revN.length > 1 ? 'les plans des discours n° ' + revN.join(', ') + ' ont été révisés' : 'le plan du discours n° ' + revN[0] + ' a été révisé'} en avril 2026 (compréhension affinée de 1 Thessaloniciens 5:3 et de Révélation 17:16, 17). Merci de t’assurer d’utiliser la version la plus récente du plan et des images qui l’accompagnent.`) : '';
+  const revTxt = revText(revN);
   if (revTxt) body = insertBeforeSig(body, revTxt);
   const cg = CONG[s.cong]; const ccMail = cg?.cd?.email && cg.cd.email !== s.email && cg.id !== 'Bussy' ? cg.cd.email : '';
   const ccOn = !!(ccMail && /copie/i.test(cg.instr || ''));
   let h = `<div class="card"><div class="kv"><span>Mail</span><span>${s.email ? esc(s.email) : '<span class="muted">—</span>'}</span></div><div class="kv"><span>Mobile</span><span>${s.phone ? esc(s.phone) : '<span class="muted">—</span>'}</span></div>`;
   if (ccMail && ccOn) h += `<div class="kv"><span>Copie</span><span>${esc(cg.cd.name || '')} (coordinateur)</span></div>`;
-  if (revTxt) h += `<div class="sel" data-act="tick" data-g="rev" data-v="1" style="padding:8px 0;border:0;border-top:1px solid var(--line)"><span class="chk on">✓</span><div class="main small">Mention : ${esc(COMMS.rev.label)}</div></div>`;
+  if (revTxt) h += `<div class="sel" data-act="tick" data-g="rev" data-v="1" style="padding:8px 0;border:0;border-top:1px solid var(--line)"><span class="chk on">✓</span><div class="main small">Mention : plan révisé (n° ${revN.join(', ')})</div></div>`;
   h += `</div><div class="field"><label>Objet</label><input id="m-sub" value="${esc(subject)}"></div><div class="field"><label>Message</label><textarea id="m-body" style="min-height:300px">${esc(body)}</textarea></div>
   <div class="btns"><a class="btn" id="m-wa" data-act="waopen" href="#" target="_blank" rel="noopener">${ICON.wa.replace('<svg', '<svg width="18" height="18"')}WhatsApp</a><a class="btn" id="m-mail" data-act="mailopen" href="#">Mail</a><a class="btn" id="m-sms" data-act="smsopen" href="#">SMS</a></div>
   <div class="btns"><button class="btn sec" data-act="mcopy">Copier le texte</button><button class="btn sec" data-act="mcopysub">Copier l’objet</button></div>
@@ -1176,7 +1243,7 @@ function mailFromInv(kind, id) {
   if (kind !== 'contact' && !(i.date && i.n)) { toast('Date et discours retenus à choisir d’abord'); return; }
   const v = mailVars(s, kind === 'contact' ? { ns: i.propN?.length ? i.propN : (i.n ? [i.n] : []), ds: i.propD?.length ? i.propD : (i.date ? [i.date] : []) } : { ns: i.n ? [i.n] : [], date: i.date, n: i.n });
   openComposer(kind, s, v, async (ch) => {
-    const st = MAILKIND_STATUS[kind]; const order = ['contact', 'discussion', 'confirme', 'rappel', 'venu'];
+    const st = MAILKIND_STATUS[kind]; const order = ['contact', 'discussion', 'datefix', 'confirme', 'rappel', 'venu'];
     if (st === 'confirme' && !RESERVED.includes(i.status)) {
       const { conf, rest } = confirmFrom(i, i.date, i.n, ch);
       await saveInv(conf); if (rest) await saveInv(rest); await ensureTalk(conf.sid, conf.n);
@@ -1244,7 +1311,7 @@ function openSettings() {
   <div class="field"><label>Signature</label><textarea id="c-signature" style="min-height:110px">${esc(C.signature)}</textarea></div>
   <div class="field"><label>Nom de l’appli où tu saisis le programme</label><input id="c-appli" value="${esc(C.appli)}"></div>
   <div class="rowgap"><div class="field" style="flex:1"><label>Écart mini entre 2 venues d’un extérieur (mois)</label><input id="c-minSpk" type="number" min="0" value="${esc(C.minSpk)}"></div><div class="field" style="flex:1"><label>Écart mini pour un orateur de Bussy (mois)</label><input id="c-minLocal" type="number" min="0" value="${esc(C.minLocal)}"></div><div class="field" style="flex:1"><label>Écart mini pour redonner un discours (mois)</label><input id="c-minTalk" type="number" min="0" value="${esc(C.minTalk)}"></div></div></div>
-  <h3>Discours à ne plus utiliser</h3><div class="card small"><p style="margin-top:0">Déjà exclus des suggestions : « Ne pas utiliser » de la S-99 (${DATA.outlines.filter(o => o.ban0).map(o => o.n).join(', ')}), n° 118 (après le 1er mai 2026) et les plans supprimés au 1er septembre 2026 (${Object.keys(COMMS.ban).filter(n => n != 118).join(', ')}).</p><p>Plans révisés en avril 2026 (rappel proposé dans les mails) : ${COMMS.rev.nums.join(', ')}.</p><div class="field"><label>Autres n° à ne plus proposer (séparés par des virgules)</label><input id="c-banUser" inputmode="numeric" value="${esc(C.banUser || '')}"></div></div>
+  ${plansSection(C)}
   <h3>Messages types</h3><p class="small muted" style="margin:-4px 2px 4px">Versions « Bussy » : utilisées automatiquement pour les orateurs locaux (sans jour ni adresse).</p><p class="small muted" style="margin:-4px 2px 6px">Champs automatiques : {prenom} {nom} {themes} {dates} {date_longue} {date_courte} {num} {theme} {reunion} {heure} {adresse} {adresse_ligne} {signature}</p>`;
   for (const [k, t] of Object.entries(C.tpl)) h += `<div class="card"><div style="font-weight:600">${esc(t.label)}</div><div class="field"><label>Objet</label><input id="t-${k}-subject" value="${esc(t.subject)}"></div><div class="field"><label>Texte</label><textarea id="t-${k}-body" style="min-height:220px">${esc(t.body)}</textarea></div><button class="btn sm ghost" data-act="tplreset" data-v="${k}">Revenir au texte d’origine</button></div>`;
   h += `<div class="btns"><button class="btn block" data-act="savecfg">Enregistrer les réglages</button></div>
@@ -1403,6 +1470,10 @@ document.addEventListener('click', async e => {
     }
     case 'abandon': { SHEET_MODE = 'replace'; const i = clean(S.inv[v]); setStatus(i, 'abandon'); await saveInv(i); toast('Invitation abandonnée'); openInv(v); break; }
     case 'confd': { const i = S.inv[v]; openPlanDirect(i.sid, i.n || 0, el.dataset.d, v); break; }
+    case 'datefixd': { SHEET_MODE = 'replace'; const i = clean(S.inv[v]); const d = el.dataset.d;
+      { const sl = M.slots[d]; if (sl && sl.inv && sl.inv.id !== v && RESERVED.includes(sl.inv.status)) { toast('Ce week-end est déjà réservé'); break; } }
+      const { conf, rest } = confirmFrom(i, d, 0, i.ch, i.notes); conf.n = 0; conf.status = 'datefix'; if (conf.log?.length) conf.log[conf.log.length - 1].st = 'datefix';
+      await saveInv(conf); if (rest) await saveInv(rest); toast('Date fixée – thème à définir'); openInv(conf.id); break; }
     case 'nomsg': toast('Date et discours à fixer d’abord'); break;
     case 'msgk': {
       const c = sheetCtx; const k = el.dataset.k; 
@@ -1429,6 +1500,8 @@ document.addEventListener('click', async e => {
       const stSel = $('#f-st')?.value;
       if (stSel && stSel !== i.status) {
         if (['confirme', 'rappel'].includes(stSel) && (!i.date || !i.n)) { toast('Date et discours retenus à choisir avant confirmation'); break; }
+        if (stSel === 'datefix' && !i.date) { toast('Choisis d’abord la date retenue'); break; }
+        if (stSel === 'datefix' && !RESERVED.includes(i.status)) { const { conf, rest } = confirmFrom(i, i.date, i.n || 0, i.ch, i.notes); conf.status = 'datefix'; if (conf.log?.length) conf.log[conf.log.length - 1].st = 'datefix'; await saveInv(conf); if (rest) await saveInv(rest); toast('Date fixée – thème à définir'); openInv(conf.id); break; }
         if (stSel === 'confirme' && !RESERVED.includes(i.status)) { const { conf, rest } = confirmFrom(i, i.date, i.n, i.ch, i.notes); await saveInv(conf); if (rest) await saveInv(rest); await ensureTalk(conf.sid, conf.n); toast('Discours confirmé'); openInv(conf.id); break; }
         setStatus(i, stSel); if (stSel === 'venu' && !i.date) i.date = TODAY;
         await saveInv(i); toast('Statut : ' + STATUS[stSel].s); openInv(v); break;
@@ -1475,9 +1548,26 @@ document.addEventListener('click', async e => {
       }
       break;
     }
+    case 'pl-add': {
+      const P = plansOf(M.C), k = el.dataset.k, id = { rev: 'rev', period: 'per', del: 'del' }[k];
+      const n = parseInt($('#pl-' + id + '-n').value, 10);
+      if (!n || !OUT[n]) { toast('Numéro de discours inconnu'); break; }
+      if (k === 'rev') { const date = $('#pl-rev-d').value, title = $('#pl-rev-t').value.trim(); P.rev = P.rev.filter(x => x.n !== n); P.rev.push({ n, date, title }); }
+      if (k === 'period') { const from = $('#pl-per-f').value, to = $('#pl-per-t').value; if (!from || !to || to < from) { toast('Indique les deux dates de la période'); break; } P.period.push({ n, from, to }); }
+      if (k === 'del') { const from = $('#pl-del-f').value; P.del = P.del.filter(x => x.n !== n); P.del.push({ n, from }); }
+      await plansSave(P); toast('Plan n° ' + n + ' enregistré'); break;
+    }
+    case 'pl-del': {
+      const P = plansOf(M.C), k = el.dataset.k;
+      const L = k === 'rev' ? P.rev.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.n - b.n) : k === 'period' ? P.period.slice().sort((a, b) => (a.from || '').localeCompare(b.from || '') || a.n - b.n) : P.del.slice().sort((a, b) => (b.from || '').localeCompare(a.from || '') || a.n - b.n);
+      const e = L[+v]; if (!e) break;
+      if (!confirm('Retirer le n° ' + e.n + ' de cette liste ?')) break;
+      P[k] = P[k].filter(x => x !== P[k].find(y => JSON.stringify(y) === JSON.stringify(e)));
+      await plansSave(P); toast('Retiré'); break;
+    }
     case 'savecfg': {
       const o = { ...(S.cfg || {}) };
-      ['reunion1', 'heure1', 'switchDate', 'reunion2', 'heure2', 'adresse', 'adresseLigne', 'signature', 'appli', 'banUser', 'special'].forEach(k => o[k] = $('#c-' + k).value); o.specialSet = true;
+      ['reunion1', 'heure1', 'switchDate', 'reunion2', 'heure2', 'adresse', 'adresseLigne', 'signature', 'appli', 'special'].forEach(k => o[k] = $('#c-' + k).value); o.specialSet = true;
       o.minSpk = +$('#c-minSpk').value || 0; o.minLocal = +$('#c-minLocal').value || 0; o.minTalk = +$('#c-minTalk').value || 0;
       o.tpl = {}; for (const k in DEFAULT_CFG.tpl) o.tpl[k] = { subject: $(`#t-${k}-subject`).value, body: $(`#t-${k}-body`).value };
       await saveCfg(o); toast('Réglages enregistrés'); closeSheet(); break;
