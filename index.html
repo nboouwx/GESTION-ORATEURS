@@ -233,6 +233,17 @@ function applyBans(C) {
   });
 }
 
+const HOSP_DEFAULT = 'Bussy 1\nBussy 2\nCollégien 1\nFerrières 1\nTorcy 1\nTorcy 2\nTorcy 3\nTorcy 4';
+// Hospitalité déjà faite (programme Excel de mai 2026 et export CSV du 22/11/2026)
+const HOSP_HIST = { '2026-05-02': 'Torcy 2', '2026-05-23': 'Bussy 2', '2026-05-30': 'Ferrières 1', '2026-06-20': 'Torcy 4', '2026-06-27': 'Torcy 1', '2026-07-04': 'Collégien 1', '2026-07-11': 'Bussy 2', '2026-08-01': 'Torcy 3', '2026-08-08': 'Torcy 2', '2026-08-22': 'Ferrières 1', '2026-09-05': 'Torcy 3', '2026-09-19': 'Torcy 4', '2026-10-17': 'Ferrières 1', '2026-10-24': 'Bussy 1', '2026-10-31': 'Torcy 1', '2026-11-07': 'Torcy 2', '2026-11-14': 'Torcy 3', '2026-11-21': 'Collégien 1', '2026-12-05': 'Bussy 2', '2026-12-19': 'Torcy 4' };
+const hospGroups = C => String((C && C.hospGroups) || HOSP_DEFAULT).split(/\n|,/).map(x => x.trim()).filter(Boolean);
+function hospResolve(raw, groups) { // « T2 - Frédéric S. », « Groupe Torcy 2 », « Torcy 2 »…
+  const t = String(raw || '').replace(/^gr?oupe\s+/i, '').trim(); if (!t) return '';
+  const nz = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const k = nz(t); const exact = groups.find(g => nz(g) === k || k.startsWith(nz(g) + ' ')); if (exact) return exact;
+  const m = t.match(/^([A-Za-zÀ-ÿ])\s*(\d+)\b/); if (m) { const g = groups.find(g => nz(g)[0] === nz(m[1]) && (g.match(/\d+/) || [''])[0] === m[2]); if (g) return g; }
+  return t;
+}
 const DEFAULT_CFG = DATA.defaultCfg || {
   reunion1: "samedi matin à 10h", heure1: "10h",
   switchDate: "2027-01-03",
@@ -410,6 +421,13 @@ function setItem(key, v) {
   else if (key === 'cfg/import') S.imp = v;
   else if (key === 'cfg/rp10') S.rp10 = v;
 }
+async function shareOrDownload(blob, name, type) {
+  const file = new File([blob], name, { type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e && e.name === 'AbortError') { toast('Export annulé'); return false; } } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return true;
+}
+const LIBS = {};
+function loadLib(src) { return LIBS[src] = LIBS[src] || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { delete LIBS[src]; rej(new Error('Chargement impossible : ' + src)); }; document.head.appendChild(sc); }); }
 async function exportBackup() {
   const now = new Date();
   S.lastExport = now.toISOString(); saveLocal();
@@ -683,7 +701,19 @@ function rebuild() {
   const slotList = Object.values(slots).sort((a, b) => a.d < b.d ? -1 : 1);
   const outs = Object.values(S.out || {}).sort((a, b) => a.date < b.date ? -1 : 1);
   Object.values(sp).forEach(x => x.outs = outs.filter(o => o.sid === x.id));
-  M = { C, sp, hist, invs, props, outs, tLast, tNext, tCount, tHist, slots, slotList, spList: Object.values(sp) };
+  // --- hospitalité (par week-end) : dernier passage de chaque groupe et suggestions, jamais imposées ---
+  const groups = hospGroups(C), hospDone = {}, hb = C.hospByDate || {};
+  const hospOld = d => { const r = (slots[d] && slots[d].rows.find(x => x.hosp)) || null; return r ? hospResolve(r.hosp, groups) : HOSP_HIST[d] ? hospResolve(HOSP_HIST[d], groups) : ''; };
+  const hospOf = d => hb[d] || (slots[d] && slots[d].inv && slots[d].inv.hosp) || hospOld(d);
+  const markH = (d, g) => { if (g && (!hospDone[g] || d > hospDone[g])) hospDone[g] = d; };
+  slotList.forEach(sl => { if (sl.d <= addDays(TODAY, 400)) markH(sl.d, hospOf(sl.d)); });
+  for (const d in HOSP_HIST) markH(d, hospResolve(HOSP_HIST[d], groups));
+  const hospSug = {}, hsim = { ...hospDone };
+  slotList.filter(sl => sl.d >= TODAY && sl.loc === 'E' && !sl.free && sl.st !== 'event' && !hospOf(sl.d)).forEach(sl => {
+    const order = groups.slice().sort((a, b) => (hsim[a] || '') < (hsim[b] || '') ? -1 : (hsim[a] || '') > (hsim[b] || '') ? 1 : groups.indexOf(a) - groups.indexOf(b));
+    hospSug[sl.d] = order; if (order[0]) hsim[order[0]] = sl.d;
+  });
+  M = { C, sp, hist, invs, props, outs, tLast, tNext, tCount, tHist, slots, slotList, spList: Object.values(sp), hospGroups: groups, hospDone, hospSug, hospOf };
 }
 function spName(sid, fallback) { return M.sp[sid]?.name || fallback || '—'; }
 function monthBal(iso) {
@@ -767,10 +797,12 @@ function slotRow(sl) {
 function todos() {
   const out = [];
   const C = M.C;
+  M.slotList.forEach(sl => { if (!sl.inv && sl.st === 'prog' && sl.d >= TODAY && daysBetween(TODAY, sl.d) <= 56 && M.hospSug[sl.d]) out.push({ p: 3, ic: '🏠', bg: 'var(--amber)', t: `Hospitalité – ${spName(sl.sid, sl.row?.s)}`, s: fShort(sl.d) + ' · suggestion : ' + M.hospSug[sl.d][0], act: 'slot', v: sl.d }); });
   M.invs.forEach(i => {
     const nm = spName(i.sid, i.name);
     if (['confirme'].includes(i.status) && i.date && i.date >= TODAY && daysBetween(TODAY, i.date) <= 9) out.push({ p: 1, ic: '✉️', bg: 'var(--teal)', t: `Rappel J-7 – ${nm}`, s: fShort(i.date), act: 'inv', v: i.id });
     if (['contact', 'discussion', 'datefix'].includes(i.status) && i.date && i.n) out.push({ p: 2, ic: '✅', bg: 'var(--green)', t: `Confirmation – ${nm}`, s: fShort(i.date), act: 'inv', v: i.id });
+    if (i.date && i.date >= TODAY && daysBetween(TODAY, i.date) <= 56 && RESERVED.includes(i.status) && M.hospSug[i.date] && !M.hospOf(i.date) && M.slots[i.date]?.inv?.id === i.id) out.push({ p: 3, ic: '🏠', bg: 'var(--amber)', t: `Hospitalité – ${nm}`, s: fShort(i.date) + ' · suggestion : ' + M.hospSug[i.date][0], act: 'inv', v: i.id });
     if (i.status === 'datefix' && !i.n) out.push({ p: 2, ic: '🗓️', bg: 'var(--blue)', t: `Thème à définir – ${nm}`, s: i.date ? fShort(i.date) : '', act: 'inv', v: i.id });
     if (['confirme', 'rappel', 'venu'].includes(i.status) && !i.saisi) out.push({ p: 3, ic: '📝', bg: 'var(--amber)', t: `Saisie planning – ${nm}`, s: i.date ? fShort(i.date) : 'Date à préciser', act: 'inv', v: i.id, tick: i.id });
     if (i.n && OUT[i.n]?.ban && ACTIVE.includes(i.status) && (!i.date || (i.date >= (OUT[i.n].banFrom || '0') && (!OUT[i.n].banTo || i.date <= OUT[i.n].banTo)))) out.push({ p: 0, ic: '⚠️', bg: 'var(--red)', t: `Plan retiré n° ${i.n} – ${nm}`, s: OUT[i.n].banWhy, act: 'inv', v: i.id });
@@ -803,7 +835,7 @@ function vHome() {
 function vPlan() {
   const from = V.plan.past ? '0000' : addDays(TODAY, -21);
   const list = M.slotList.filter(s => s.d >= from && s.d <= addDays(TODAY, 365));
-  let h = `<div class="seg"><button class="${!V.plan.past ? 'on' : ''}" data-act="planpast" data-v="0">À venir</button><button class="${V.plan.past ? 'on' : ''}" data-act="planpast" data-v="1">Historique</button></div>`;
+  let h = `<button class="btn block sec" data-act="progexp" style="margin-bottom:10px">Exporter le programme (Excel)</button><div class="seg"><button class="${!V.plan.past ? 'on' : ''}" data-act="planpast" data-v="0">À venir</button><button class="${V.plan.past ? 'on' : ''}" data-act="planpast" data-v="1">Historique</button></div>`;
   let curM = '';
   const blocks = [];
   let buf = [];
@@ -1059,6 +1091,7 @@ function openSlot(d) {
     h += `<div class="kv"><span>Orateur</span><span>${esc(spName(sl.sid, sl.row.s))}</span></div><div class="kv"><span>Assemblée</span><span>${esc(s?.congName || U(sl.row.c))}</span></div><div class="kv"><span>Discours</span><span>${esc(talkLabel(sl.n))}</span></div><div class="kv"><span>Source</span><span>Export planning</span></div></div>`;
     if (s) h += contactBar(s);
     if (sl.st === 'prog' && s) h += `<div class="btns"><button class="btn" data-act="track" data-v="${d}">Activer le suivi</button></div>`;
+    if (sl.loc === 'E') h += hospCard(d);
   } else {
     h += `<div class="kv"><span>Statut</span><span>${pill('libre')} ${esc(HINT[hintFor(d)])}</span></div></div>`;
     const pr = M.props[d] || [];
@@ -1101,6 +1134,7 @@ function openInv(id) {
   if (['contact', 'discussion'].includes(i.status) && i.date && !i.n && !i.acc) acts.push(`<button class="btn sec" data-act="datefixd" data-v="${id}" data-d="${i.date}">Fixer la date (thème à définir)</button>`);
   if (i.status === 'confirme' && i.date && i.date >= TODAY) acts.push(`<button class="btn" data-act="mail" data-k="rappel" data-v="${id}">Envoyer le rappel J-7</button>`);
   if (acts.length) h += `<div class="btns">${acts.join('')}</div>`;
+  if (rsv && s && !isLocal(s) && i.date) h += hospCard(i.date);
   if (rsv) h += `<div class="sel" data-act="togsaisi" data-v="${id}" style="padding:10px;margin:8px 0;border-radius:12px;background:${i.saisi ? 'var(--green)' : 'var(--amber)'}"><span class="chk ${i.saisi ? 'on' : ''}" style="background:${i.saisi ? '' : '#fff'}">${i.saisi ? '✓' : ''}</span><div class="main"><div style="font-weight:600">Saisie planning</div><div class="small muted">${i.saisi ? 'Effectuée' : 'À faire'}</div></div></div>`;
   // proposition : confirmer une date / accords
   if (isProp && (i.propD || []).filter(d => d > TODAY).length) h += `<h3>Confirmer une date proposée</h3><div class="btns">${i.propD.filter(d => d > TODAY).map(d => `<button class="btn sec" data-act="confd" data-v="${id}" data-d="${d}">${esc(fMed(d).replace(/ \d{4}$/, ''))}</button>`).join('')}</div><h3>Date fixée, thème encore à définir</h3><div class="btns">${i.propD.filter(d => d > TODAY).map(d => `<button class="btn ghost" data-act="datefixd" data-v="${id}" data-d="${d}">${esc(fMed(d).replace(/ \d{4}$/, ''))}</button>`).join('')}</div>`;
@@ -1125,6 +1159,129 @@ function readInvForm(i) {
   const date = d1 === '_autre' ? (d2 || i.date) : (d1 !== undefined ? d1 : i.date);
   return { ...i, date: date || '', n: +($('#f-n')?.value || i.n || 0), notes: $('#f-notes')?.value ?? i.notes };
 }
+function hospCard(d) {
+  const G = M.hospGroups, done = M.hospDone, cur = M.hospOf(d), sug = (M.hospSug[d] || [])[0] || '';
+  const since = g => done[g] ? 'dernière fois le ' + fMed(done[g]) : 'pas encore fait';
+  let h = `<h3>Hospitalité</h3><div class="card">`;
+  if (cur) h += `<div class="kv"><span>Groupe</span><span><b>${esc(cur)}</b></span></div>`;
+  else if (sug) { const before = Object.keys(M.hospSug).filter(x => x < d).map(x => M.hospSug[x][0] + ' (' + fShort(x) + ')'); h += `<p class="small" style="margin:0 0 6px">Suggestion : <b>${esc(sug)}</b> <span class="muted">(${esc(since(sug))})</span>${before.length ? `<br><span class="muted">Déjà suggérés avant : ${esc(before.join(', '))}</span>` : ''}</p>`; }
+  const order = G.slice().sort((a, b) => (done[a] || '') < (done[b] || '') ? -1 : (done[a] || '') > (done[b] || '') ? 1 : G.indexOf(a) - G.indexOf(b));
+  h += `<div class="steps">${order.map(g => `<button class="${cur === g ? 'on' : ''}" data-act="sethosp" data-v="${d}" data-k="${esc(g)}" title="${esc(since(g))}">${esc(g)}${!cur && g === sug ? ' ★' : ''}</button>`).join('')}${cur && (M.C.hospByDate || {})[d] ? `<button data-act="sethosp" data-v="${d}" data-k="">Effacer</button>` : ''}</div>
+  <p class="small muted" style="margin:8px 0 0">Triés du groupe qui l’a fait il y a le plus longtemps au plus récent (★ = suggestion). Tu choisis librement.</p></div>`;
+  return h;
+}
+/* ================== EXPORT DU PROGRAMME (même mise en page que « 0_Programme.xlsx ») ================== */
+const MOIS_COURT = ['JAN', 'FEV', 'MARS', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOUT', 'SEPT', 'OCT', 'NOV', 'DEC'];
+const MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+function progPeriods() { // périodes de 2 mois : janv-févr, mars-avr, …
+  const t = toDate(TODAY); let y = t.getFullYear(), m = t.getMonth() - (t.getMonth() % 2);
+  const L = [];
+  for (let k = -2; k < 8; k++) { const mm = m + 2 * k, yy = y + Math.floor(mm / 12), m1 = ((mm % 12) + 12) % 12; L.push({ key: `${yy}-${String(m1 + 1).padStart(2, '0')}`, label: `${MOIS_COURT[m1]}-${MOIS_COURT[m1 + 1]} ${String(yy).slice(2)}`, long: `${MOIS_LONG[m1]} – ${MOIS_LONG[m1 + 1]} ${yy}` }); }
+  return L;
+}
+function openExport() {
+  const P = progPeriods(), t = toDate(TODAY);
+  const next = P.find(p => p.key > `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`) || P[2];
+  const h = `<div class="card"><div class="field"><label>Période</label><select id="pe-per">${P.map(p => `<option value="${p.key}" ${p === next ? 'selected' : ''}>${esc(p.long)}</option>`).join('')}</select></div>
+    <p class="small muted">Fichier Excel avec la même présentation que ton programme habituel. Les cases « Président » et « Lecteur TG » sont vides, à compléter ; tu peux ensuite copier la feuille dans ton classeur. Les week-ends encore libres sont laissés vides.</p>
+    <button class="btn block" data-act="progrun">Exporter en Excel</button></div>`;
+  openSheet('Exporter le programme', h, { kind: 'export' });
+}
+function progName(name) { // « Prénom NOM »
+  const t = String(name || '').trim().split(/\s+/).filter(Boolean); if (t.length < 2) return t.join(' ');
+  const isCaps = w => /[A-ZÀ-Ý]/.test(w) && w === w.toLocaleUpperCase('fr') && w.replace(/[^A-Za-zÀ-ÿ]/g, '').length > 1;
+  const caps = t.filter(isCaps);
+  if (caps.length && caps.length < t.length) return [...t.filter(w => !isCaps(w)), ...caps].join(' ');
+  return t[0] + ' ' + t.slice(1).join(' ').toLocaleUpperCase('fr');
+}
+function progWeeks(key) {
+  const [y, m] = key.split('-').map(Number); const end = m + 1 > 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+  const inP = d => d.slice(0, 7) === key || d.slice(0, 7) === end;
+  return M.slotList.filter(sl => inP(sl.d)).map(sl => {
+    if (sl.st === 'event') {
+      const lab = U(sl.row?.s || sl.row?.c || 'ÉVÉNEMENT');
+      if (/SPECIAL|SPÉCIAL/.test(lab)) return { d: sl.d, label: lab, talk: true, pres: '', titre: '', orateur: '', cong: '', hosp: '' };
+      return { d: sl.d, label: lab, talk: false };
+    }
+    const w = { d: sl.d, talk: true, pres: '', titre: '', orateur: '', cong: '', hosp: '' };
+    if (sl.free) return w;
+    const s0 = sl.sid ? M.sp[sl.sid] : null, r = sl.row;
+    w.orateur = progName(!sl.inv && r && r.s ? r.s : (s0?.name || r?.s || ''));
+    w.titre = sl.n && OUT[sl.n] ? OUT[sl.n].title : '';
+    const ext = s0 ? !isLocal(s0) : (r && r.c && U(r.c) !== 'BUSSY');
+    if (ext) {
+      w.cong = s0 && !s0.ext ? s0.congName : U(r?.c || s0?.congExt || '');
+      const g = M.hospOf(sl.d) || (M.hospSug[sl.d] || [])[0] || '';
+      w.hosp = g ? 'Groupe ' + g : '';
+    }
+    return w;
+  });
+}
+// Modèle de feuille commun aux deux formats : lignes, cellules, styles (repris du fichier d'origine)
+const XC = { date: 'FFE699', body: 'F2F2F2', hosp: 'FFF2CC', title: '203864', line: '2F5597' };
+function progModel(key) {
+  const rows = [], merges = [];
+  const cell = (v, o = {}) => ({ v, sz: 9, ...o });
+  const row = (h, cells) => { rows.push({ h, cells }); return rows.length; };
+  const H = 'hair';
+  row(15, [cell('Assemblée de BUSSY', { font: 'Segoe UI', sz: 18, color: XC.title, al: 'right', valign: 'bottom' }), {}, {}, {}, {}, {}]);
+  row(15, [0, 1, 2, 3, 4, 5].map(() => ({ bd: { b: ['thin', XC.line] } })));
+  merges.push([1, 1, 2, 6]);
+  row(15, [cell('Réunions du week-end', { font: 'Segoe UI', sz: 14, al: 'left', valign: 'top', bd: { t: ['thin', XC.line] } }), ...[1, 2, 3, 4, 5].map(() => ({ bd: { t: ['thin', XC.line] } }))]);
+  row(14.1, [{}, {}, {}, {}, {}, {}]); merges.push([3, 1, 4, 6]);
+  const F = (c, o) => ({ fill: c, ...o });
+  progWeeks(key).forEach(w => {
+    const dcell = cell(w.d, { date: true, b: true, fill: XC.date, al: 'center', bd: { l: H, r: H, t: H, b: w.label ? H : null } });
+    if (w.label) {
+      const r = row(13.2, [dcell, cell(w.label, { b: true, fill: XC.date, al: 'center', bd: { l: H, r: H, t: H, b: H } }), { bd: { t: H, b: H } }, { bd: { t: H, b: H } }, { bd: { t: H, b: H } }, { bd: { t: H, b: H, r: H } }]);
+      merges.push([r, 2, r, 6]);
+    } else row(13.2, [dcell, cell('', F(XC.date, { bd: { l: H, t: H }, al: 'left', ind: 1 })), cell('', F(XC.date, { bd: { t: H } })), cell('', F(XC.date, { bd: { t: H } })), cell('', F(XC.date, { bd: { t: H } })), cell('', F(XC.date, { bd: { t: H, r: H } }))]);
+    if (!w.talk) { row(13.2, [{}, {}, {}, {}, {}, {}]); return; }
+    const B = XC.body;
+    row(13.2, [cell('Président', F(B, { al: 'left', ind: 1, bd: { l: H, r: H, t: H } })), cell(w.pres, F(B, { al: 'left', ind: 1, bd: { l: H, t: H } })), cell('', F(B, { i: true, bd: { t: H } })), cell('', F(B, { i: true, bd: { t: H } })), cell('', F(B, { i: true, bd: { t: H } })), cell('', F(B, { i: true, bd: { t: H, r: H } }))]);
+    const rd = row(13.2, [cell('Discours', F(B, { b: true, al: 'left', ind: 1, bd: { l: H, r: H } })), cell(w.titre, F(B, { b: true, al: 'left', ind: 1, bd: { l: H, r: H } })), cell('', F(B)), cell('', F(B)), cell('', F(B)), cell('', F(B, { bd: { r: H } }))]);
+    merges.push([rd, 2, rd, 6]);
+    const ro = row(13.2, [cell('Orateur', F(B, { b: true, al: 'left', ind: 1, bd: { l: H, r: H } })), cell(w.orateur, F(B, { b: true, al: 'left', ind: 1, bd: { l: H } })), cell('', F(B)), cell(w.cong ? 'Assemblée:' : '', F(B, { al: 'right' })), cell(w.cong, F(B)), cell('', F(B, { bd: { r: H } }))]);
+    merges.push([ro, 2, ro, 3]);
+    const hz = !!w.hosp || !!w.cong;
+    row(13.2, [cell('Lecteur TG', F(B, { al: 'left', ind: 1, bd: { l: H, r: H, b: H } })), cell('', F(B, { al: 'left', ind: 1, bd: { b: H } })), cell('', F(B, { bd: { b: H } })), cell('', F(B, { bd: { b: H } })),
+      hz ? cell('Hospitalité:', { sz: 10, i: true, fill: XC.hosp, al: 'right', bd: { b: H } }) : cell('', F(B, { bd: { b: H } })),
+      hz ? cell(w.hosp, { sz: 10, i: true, fill: XC.hosp, al: 'left', ind: 1, bd: { b: H, r: H } }) : cell('', F(B, { bd: { b: H, r: H } }))]);
+    row(13.2, [{}, {}, {}, {}, {}, {}]);
+  });
+  while (rows.length && rows[rows.length - 1].cells.every(c => c.v === undefined && !c.fill && !c.bd)) rows.pop();
+  return { rows, merges, widths: [14.88671875, 11.44140625, 14.88671875, 11.44140625, 14.88671875, 22.109375] };
+}
+const frDate = iso => { const d = toDate(iso); return String(d.getDate()).padStart(2, '0') + ' ' + MOIS_LONG[d.getMonth()]; };
+async function exportProgram(key) {
+  const per = progPeriods().find(p => p.key === key); const model = progModel(key);
+  {
+    await loadLib('exceljs.min.js');
+    const wb = new ExcelJS.Workbook(); wb.creator = 'Orateurs Bussy';
+    const ws = wb.addWorksheet(per.label, { views: [{ zoomScale: 70, zoomScaleNormal: 70 }], properties: { defaultRowHeight: 14.4 } });
+    model.widths.forEach((w, i) => ws.getColumn(i + 1).width = w);
+    const brd = b => { if (!b) return null; const [style, color] = Array.isArray(b) ? b : [b]; return color ? { style, color: { argb: 'FF' + color } } : { style }; };
+    model.rows.forEach((r, ri) => {
+      const xr = ws.getRow(ri + 1); xr.height = r.h;
+      r.cells.forEach((c, ci) => {
+        const x = xr.getCell(ci + 1);
+        if (c.v !== undefined && c.v !== '') x.value = c.date ? new Date(Date.UTC(+c.v.slice(0, 4), +c.v.slice(5, 7) - 1, +c.v.slice(8, 10))) : c.v;
+        if (c.date) x.numFmt = 'dd\\ mmmm';
+        if (c.v !== undefined || c.fill) x.font = { name: c.font || 'Calibri', size: c.sz || 11, bold: !!c.b, italic: !!c.i, ...(c.color ? { color: { argb: 'FF' + c.color } } : {}) };
+        if (c.fill) x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + c.fill } };
+        if (c.al || c.valign) x.alignment = { horizontal: c.al, vertical: c.valign || 'middle', ...(c.ind ? { indent: c.ind } : {}) };
+        if (c.bd) { const b = {}; for (const k of ['l', 'r', 't', 'b']) { const v = brd(c.bd[k]); if (v) b[{ l: 'left', r: 'right', t: 'top', b: 'bottom' }[k]] = v; } x.border = b; }
+      });
+    });
+    model.merges.forEach(([r1, c1, r2, c2]) => ws.mergeCells(r1, c1, r2, c2));
+    ws.headerFooter = { oddFooter: '&L              &8MAJ : &D' };
+    ws.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 0, fitToHeight: 1, horizontalCentered: true, printArea: `A1:F${model.rows.length}`, margins: { left: 0.25, right: 0.25, top: 0.75, bottom: 0.75, header: 0.3, footer: 0.3 } };
+    const buf = await wb.xlsx.writeBuffer();
+    await shareOrDownload(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Programme ${per.label}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+  toast('Programme exporté');
+}
+
 function setStatus(i, st, ch) { i.status = st; if (ch) i.ch = ch; i.log = [...(i.log || []), ch ? { st, ch, at: new Date().toISOString() } : { st, at: new Date().toISOString() }]; }
 const invPill = i => pill(i.status, (STATUS[i.status]?.s || i.status) + (i.ch && CH[i.ch] ? ' · ' + CH[i.ch] : ''));
 
@@ -1309,6 +1466,7 @@ function openSettings() {
   <div class="field"><label>Adresse (sur plusieurs lignes)</label><textarea id="c-adresse" style="min-height:60px">${esc(C.adresse)}</textarea></div>
   <div class="field"><label>Adresse sur une ligne (mail de rappel)</label><input id="c-adresseLigne" value="${esc(C.adresseLigne)}"></div>
   <div class="field"><label>Signature</label><textarea id="c-signature" style="min-height:110px">${esc(C.signature)}</textarea></div>
+  <div class="field"><label>Groupes d’hospitalité (un par ligne)</label><textarea id="c-hospGroups" style="min-height:150px">${esc(C.hospGroups || HOSP_DEFAULT)}</textarea></div>
   <div class="field"><label>Nom de l’appli où tu saisis le programme</label><input id="c-appli" value="${esc(C.appli)}"></div>
   <div class="rowgap"><div class="field" style="flex:1"><label>Écart mini entre 2 venues d’un extérieur (mois)</label><input id="c-minSpk" type="number" min="0" value="${esc(C.minSpk)}"></div><div class="field" style="flex:1"><label>Écart mini pour un orateur de Bussy (mois)</label><input id="c-minLocal" type="number" min="0" value="${esc(C.minLocal)}"></div><div class="field" style="flex:1"><label>Écart mini pour redonner un discours (mois)</label><input id="c-minTalk" type="number" min="0" value="${esc(C.minTalk)}"></div></div></div>
   ${plansSection(C)}
@@ -1352,7 +1510,7 @@ async function importCSV(file) {
     const ph = (det.slice(1).find(x => /\d{6}/.test(x.replace(/\s/g, ''))) || '').replace(/^\(m\)\s*/, '');
     const em = det.slice(1).find(x => x.includes('@')) || '';
     const o = { d: r[ix('Date')].replace(/\//g, '-'), c: r[ix('Congregation')] || '', s: r[ix('PublicSpeaker')] || '', n: Math.round(+r[ix('OutlineNumber')] || 0) };
-    if (ph) o.ph = ph; if (em) o.em = em; return o;
+    if (ph) o.ph = ph; if (em) o.em = em; if (ix('Hospitality') >= 0 && r[ix('Hospitality')]) o.hosp = r[ix('Hospitality')]; return o;
   });
   const m = file.name.match(/(\d{4})-(\d{2})-(\d{2})/);
   await saveImp({ rows, date: m ? `${m[1]}-${m[2]}-${m[3]}` : TODAY, file: file.name });
@@ -1395,6 +1553,10 @@ document.addEventListener('click', async e => {
     case 'inv': openInv(v); break;
     case 'cong': V.ora.cong = v; render(); break;
     case 'planpast': V.plan.past = v === '1'; render(); break;
+    case 'sethosp': { const g = el.dataset.k || '', hb = { ...((S.cfg || {}).hospByDate || {}) }; if (g) hb[v] = g; else delete hb[v]; const ctx = sheetCtx, top = $('#sheet').scrollTop; await saveCfg({ ...(S.cfg || {}), hospByDate: hb }); SHEET_MODE = 'replace'; if (ctx && ctx.kind === 'inv') openInv(ctx.id); else openSlot(v); $('#sheet').scrollTop = top; toast(g ? 'Hospitalité : ' + g : 'Hospitalité effacée'); break; }
+    case 'progexp': openExport(); break;
+    case 'progrun': { const k = $('#pe-per').value; el.disabled = true; el.textContent = 'Préparation…';
+      try { await exportProgram(k); } catch (e) { console.error(e); toast('Export impossible : ' + (e.message || e)); } el.disabled = false; el.textContent = 'Exporter en Excel'; break; }
     case 'sugmode': V.sug.mode = v; render(); break;
     case 'sugfilt': V.sug.filt = v; render(); break;
     case 'orasort': V.ora.sort = v; render(); break;
@@ -1567,7 +1729,7 @@ document.addEventListener('click', async e => {
     }
     case 'savecfg': {
       const o = { ...(S.cfg || {}) };
-      ['reunion1', 'heure1', 'switchDate', 'reunion2', 'heure2', 'adresse', 'adresseLigne', 'signature', 'appli', 'special'].forEach(k => o[k] = $('#c-' + k).value); o.specialSet = true;
+      ['reunion1', 'heure1', 'switchDate', 'reunion2', 'heure2', 'adresse', 'adresseLigne', 'signature', 'appli', 'special', 'hospGroups'].forEach(k => o[k] = $('#c-' + k).value); o.specialSet = true;
       o.minSpk = +$('#c-minSpk').value || 0; o.minLocal = +$('#c-minLocal').value || 0; o.minTalk = +$('#c-minTalk').value || 0;
       o.tpl = {}; for (const k in DEFAULT_CFG.tpl) o.tpl[k] = { subject: $(`#t-${k}-subject`).value, body: $(`#t-${k}-body`).value };
       await saveCfg(o); toast('Réglages enregistrés'); closeSheet(); break;
